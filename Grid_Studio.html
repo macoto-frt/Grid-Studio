@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>方眼工房｜ダンジョンマップエディター</title>
+<style>
+:root{--pine:#173e34;--ink:#263a32;--muted:#586a60;--paper:#f9f8f2;--line:#d2d6ca;--mint:#deeadc;--gold:#f3c77f}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px "Yu Gothic UI",Meiryo,sans-serif}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{background:#fcfcf7;border:1px solid var(--line);border-radius:5px;min-height:34px;padding:5px 10px}button:hover{background:#e6ebdf}button:disabled{opacity:.43;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d68d34;outline-offset:1px}button.active{background:var(--pine);color:white;border-color:var(--pine)}header{min-height:60px;background:var(--pine);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;gap:12px}header strong{font:700 22px Georgia,"Yu Mincho",serif;letter-spacing:.1em}header .brand{display:flex;align-items:center;gap:12px}.brand svg{width:32px;height:32px;color:var(--gold)}.actions,.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header button{color:#fff;background:transparent;border-color:#789285}header button:hover{background:#34584c}.primary,header .primary{background:var(--gold);color:#26372b;border-color:var(--gold);font-weight:700}.primary:hover{background:#f7d8a3}main{display:grid;grid-template-columns:254px minmax(0,1fr);height:calc(100dvh - 60px);min-height:420px}aside{background:var(--paper);border-right:1px solid var(--line);overflow:auto}.tabs{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2}.tabs button{flex:1;border:0;border-radius:0;height:45px;background:none}.tabs .active{color:var(--pine);box-shadow:inset 0 -3px var(--pine);font-weight:700}section.panel{padding:14px 15px;border-bottom:1px solid var(--line)}h2{font-size:12px;color:var(--muted);letter-spacing:.12em;margin:0 0 10px}.tools,.elements,.ops{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button,.elements button{text-align:left}.elements .active{background:var(--mint);color:var(--pine);border-color:#7f9b82}.icon{display:inline-block;width:1.5em;font-size:17px;text-align:center;vertical-align:middle;margin-right:3px}.hint{color:var(--muted);font-size:12px;line-height:1.55;margin:8px 0 0}label.field{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:9px 0}select,input[type=number],input[type=text]{background:white;border:1px solid var(--line);border-radius:4px;padding:5px 7px;min-height:32px}input[type=color]{width:48px;height:29px;padding:1px;border:1px solid var(--line);background:white}input[type=range]{width:105px;accent-color:var(--pine)}.wide{width:100%;margin-top:5px}.workspace{display:grid;grid-template-rows:auto 1fr auto;min-width:0;min-height:0}.project{background:#eef0e7;display:flex;align-items:center;justify-content:space-between;padding:10px 17px;border-bottom:1px solid var(--line);gap:9px;flex-wrap:wrap}.project b{font-size:16px}.meta{font:12px Consolas,monospace;color:var(--muted);margin-left:10px}#viewport{position:relative;overflow:auto;background-color:#253c33;background-image:radial-gradient(#54705e 0.8px,transparent 1px);background-size:13px 13px;overscroll-behavior:contain}#mat{width:max-content;height:max-content;min-width:100%;min-height:100%;padding:32px;display:flex;align-items:center;justify-content:center}#map{display:block;box-shadow:0 8px 32px #10261d80;touch-action:none;cursor:crosshair}footer{min-height:34px;background:#eef0e7;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 15px;font-size:12px}#coord{font-family:Consolas,monospace;white-space:nowrap}dialog{border:1px solid var(--line);border-radius:9px;padding:22px;background:var(--paper);color:var(--ink);width:min(400px,94vw);box-shadow:0 18px 70px #17251d55}dialog::backdrop{background:#14261f77}dialog h2{font-size:19px;letter-spacing:0;color:var(--ink)}dialog .row{margin-top:18px;justify-content:flex-end}dialog input[type=number]{width:90px}[hidden]{display:none!important}#zoomValue{font:12px Consolas,monospace;min-width:38px;text-align:center}.ops button{font-size:12px}.statusdot{color:#bbdaae} @media(max-width:780px){main{grid-template-columns:204px minmax(0,1fr)}header{padding:9px}section.panel{padding:10px}.brand strong{font-size:18px}#mat{padding:12px}.project{padding:6px}.meta{display:block;margin:1px 0}}@media(max-width:560px){header{flex-wrap:wrap}main{grid-template-columns:150px minmax(0,1fr);height:calc(100dvh - 100px)}.icon{display:none}.tools button,.elements button{padding:4px}.project .row{gap:2px}input[type=range]{width:52px}.ops{grid-template-columns:1fr}}
+.filename{display:flex;align-items:center;gap:4px;min-width:0}.filename input{width:145px;min-width:0}.filename span{font:13px Consolas,monospace}.paletteHeading{display:flex;align-items:center;justify-content:space-between}.paletteHeading h2{margin:0}#palette{width:min(660px,94vw);max-height:85dvh}#palette h3{font-size:14px;margin:14px 0 6px}#railColors,#historyColors{display:grid;gap:4px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}#railColors button,#historyColors button{display:flex;align-items:center;gap:6px;text-align:left;font-size:12px}#palette i{display:inline-block;width:21px;height:21px;flex:none;border:1px solid #25372c44;border-radius:3px}#texture{max-width:65%}.elements button{padding-inline:5px;white-space:nowrap}.elements .icon{width:1.25em}</style></head><body>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 3h17v9h10v17H13v-8H2z M8 9h5v7H8z M19 18h5v6h-5z"/></svg><strong>方眼工房</strong></div><div class="actions"><button id="newMap">新規</button><button id="open">開く</button><button id="save">保存</button><button class="primary" id="export">画像を書き出す</button></div></header>
+<main><aside><div class="tabs"><button id="editTab" class="active">編集</button><button id="mapTab">地図設定</button></div>
+<div id="editing"><section class="panel"><h2>ツール</h2><div class="tools" id="tools"></div><p class="hint" id="toolHint"></p><div id="selectOptions" hidden><label class="field">選択方法<select id="selMode"><option value="rect">矩形</option><option value="free">自由・追加</option></select></label><div class="ops"><button id="copy">コピー</button><button id="cut">切り取り</button><button id="paste">貼り付け</button><button id="del">削除</button></div></div><label class="field" id="eraseOptions" hidden>消去対象<select id="eraseMode"><option value="all">マス全体</option><option value="icon">記号のみ</option></select></label></section>
+<section class="panel"><h2>配置する要素</h2><div class="elements" id="elements"></div></section>
+<section class="panel"><h2>色と不透明度</h2><label class="field">対象<select id="styleKind"></select></label><label class="field">色<input type="color" id="color"></label><button class="wide" id="stylePalette">色見本・履歴から選ぶ</button><label class="field">不透明度<input type="range" min="0" max="100" id="alpha"><output id="alphaOut">100%</output></label><button class="wide" id="applyColor">選択範囲に適用</button><p class="hint">設定した色は次の配置にも使われます。壁・扉はマスの境界をクリックして追加できます。壁の色はペンで1辺ずつ変更できます。</p></section></div>
+<div id="settings" hidden><section class="panel"><h2>地図</h2><label class="field">名前<input id="mapName" type="text" maxlength="80" style="width:135px"></label><button class="wide" id="resize">マス数を変更</button><label class="field">グリッド<select id="grid"><option value="all">すべて表示</option><option value="floor">マップ内のみ</option><option value="none">非表示</option></select></label></section><section class="panel"><h2>背景</h2><label class="field">背景色<input type="color" id="bgColor"></label><button class="wide" id="bgPalette">色見本・履歴から選ぶ</button><label class="field">プリセット<select id="texture"></select></label><button id="applyTile" class="wide">背景に適用</button><button class="wide" id="pickBg">背景画像を選ぶ</button><button class="wide" id="removeBg">画像を外す</button><label class="field">配置<select id="bgMode"><option value="center">中央揃え</option><option value="width">幅に合わせる</option><option value="height">高さに合わせる</option><option value="tile">繰り返し</option></select></label><p class="hint">中央揃え・繰り返しは1マス64pxを原寸の基準にします。</p></section></div>
+</aside><div class="workspace"><div class="project"><div><b id="title"></b><span class="meta" id="dimensions"></span></div><div class="row"><button id="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す">↶</button><button id="redo" title="やり直す (Ctrl+Y)" aria-label="やり直す">↷</button><button id="less" aria-label="縮小">−</button><span id="zoomValue"></span><button id="more" aria-label="拡大">＋</button><button id="fit">全体表示</button></div></div><div id="viewport"><div id="mat"><canvas id="map" aria-label="ダンジョン地図の編集領域"></canvas></div></div><footer><span id="status" role="status"></span><span id="coord"></span></footer></div></main>
+<dialog id="palette" aria-labelledby="paletteTitle"><div class="paletteHeading"><h2 id="paletteTitle">色を選ぶ</h2><button type="button" data-close>閉じる</button></div><h3>最近使った色</h3><div id="historyColors"></div><h3>国鉄色（54色）</h3><div id="railColors"></div><p class="hint">色見本：原色大辞典「国鉄制定の塗装色」 www.colordic.org/r</p></dialog>
+<dialog id="newDialog" aria-labelledby="newHeading"><h2 id="newHeading">新しい地図を作成しますか？</h2><p id="newWarning"></p><div class="row"><button type="button" data-close autofocus>キャンセル</button><button class="primary" id="continueNew">新規作成へ進む</button></div></dialog>
+<dialog id="saveDialog"><form id="saveForm"><h2>プロジェクトを保存</h2><label class="field">ファイル名 <span class="filename"><input id="saveName" type="text" required maxlength="120"><span>.dungeon.json</span></span></label><div class="row"><button type="button" data-close>キャンセル</button><button class="primary">保存する</button></div></form></dialog>
+<dialog id="sizeDialog"><form id="sizeForm"><h2 id="sizeTitle"></h2><label class="field">横のマス数<input id="cols" type="number" min="1" max="100" required></label><label class="field">縦のマス数<input id="rows" type="number" min="1" max="100" required></label><p class="hint" id="sizeHint"></p><div class="row"><button type="button" data-close>キャンセル</button><button class="primary" id="sizeGo">作成</button></div></form></dialog>
+<dialog id="outDialog"><form id="outForm"><h2>画像を書き出す</h2><label class="field">ファイル名 <span class="filename"><input id="outName" type="text" required maxlength="120"><span id="outExt">.png</span></span></label><label class="field">形式<select id="format"><option value="png">PNG</option><option value="jpeg">JPG</option></select></label><label class="field">1マスのピクセル数<input id="pixels" type="number" min="1" max="512" value="70" required></label><label><input type="checkbox" id="transparent" checked> 背景を透明にする</label><p class="hint" id="outSize"></p><div class="row"><button type="button" data-close>キャンセル</button><button class="primary">書き出す</button></div></form></dialog>
+<input type="file" id="projectFile" accept=".json,application/json" hidden><input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp" hidden>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const directions = [[0,-1],[1,0],[0,1],[-1,0]];
+const key = (x,y) => x + "," + y;
+const xy = k => k.split(",").map(Number);
+const opp = d => (d+2)%4;
+const near = (k,d) => {const [x,y]=xy(k),[dx,dy]=directions[d];return key(x+dx,y+dy)};
+const gateTypes=["both","entry","exit"];
+function isGate(type){return gateTypes.includes(type)}
+const kinds = {floor:"床",wall:"壁",door:"扉",stair:"階段・はしご",both:"出入口",entry:"入口",exit:"出口"};
+const labels = {room:["▦","部屋"],hall:["╋","通路"],wall:["━","壁"],door:["▣","扉"],up:["↗","上り階段"],down:["↘","下り階段"],ladder:["☷","はしご"],both:["↔","出入口"],entry:["⇤","入口"],exit:["⇥","出口"]};
+const toolDefs = {pen:["✎","ペン"],select:["⬚","選択"],eraser:["◇","消しゴム"],bucket:["◩","バケツ"]};
+const group = type => ({room:"floor",hall:"floor",up:"stair",down:"stair",ladder:"stair"}[type] || type);
+const newStyle = color => ({color,alpha:100});
+function project(w,h,name="無題の地図"){
+  return {version:2,name,w,h,grid:"all",bg:{color:"#ffffff",mode:"center",src:""},defaults:{floor:newStyle("#e7e4cf"),wall:newStyle("#364b42"),door:newStyle("#a16c36"),stair:newStyle("#345565"),both:newStyle("#31775b"),entry:newStyle("#31775b"),exit:newStyle("#31775b")},cells:{}};
+}
+let doc=project(24,16,"地下水路の遺構");
+function cell(type){return {type,style:{...doc.defaults.floor},icon:null,sides:directions.map(()=>({style:{...doc.defaults.wall},block:false,mark:null}))}}
+function inMap(x,y){return x>=0&&x<doc.w&&y>=0&&y<doc.h}
+function sample(){
+  doc.bg.color="#f4f2e7";
+  function rect(x,y,w,h,t){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)doc.cells[key(i,j)]=cell(t)}
+  [[2,2,5,4],[14,2,6,4],[8,7,5,3],[2,10,4,4],[16,9,5,4]].forEach(a=>rect(...a,"room"));
+  [[7,3,7,1],[10,4,1,3],[4,6,1,4],[6,11,4,1],[9,10,1,2],[13,7,6,1],[18,6,1,3],[18,13,1,2]].forEach(a=>rect(...a,"hall"));
+  for(const [k,d] of [["6,3",1],["14,3",3],["4,10",0],["18,9",0]]){
+    const s=doc.cells[k].sides[d];s.block=true;s.mark={type:"door",pos:.5,style:{...doc.defaults.door}};
+  }
+  for(const [k,type] of [["3,3","down"],["18,3","up"],["3,12","ladder"]])doc.cells[k].icon={type,style:{...doc.defaults.stair}};
+  doc.cells["18,14"].sides[2].mark={type:"exit",pos:.5,style:{...doc.defaults.exit}};
+}
+sample();
+let tool="pen",element="room",styleKind="floor",selection=new Set(),clipboard=null,pasting=false,hover=null,stroke=null,space=false;
+let zoom=32,geom=null,frame=0,bgImage=null,bgSource="",imageTicket=0,revision=0,savedRev=0,serial=0,undoStack=[],redoStack=[];
+const map=$("map"),view=$("viewport");
+function updateStatus(s){$("status").textContent=s}
+function snapshot(){return {state:structuredClone(doc),rev:revision}}
+function commit(before){undoStack.push(before);if(undoStack.length>45)undoStack.shift();redoStack=[];revision=++serial;geom=null;sync();drawSoon()}
+function change(f){const prev=snapshot();if(f()===false)return;commit(prev)}
+function restore(from,to){if(!from.length)return;to.push(snapshot());const p=from.pop();doc=p.state;revision=p.rev;selection.clear();pasting=false;geom=null;refreshImage();sync();drawSoon()}
+function resetDoc(p){doc=p;revision=savedRev=++serial;undoStack=[];redoStack=[];selection.clear();clipboard=null;pasting=false;geom=null;refreshImage();sync();fit()}
+function isBlocked(k,d){return doc.cells[k]?.sides[d].block||doc.cells[near(k,d)]?.sides[opp(d)].block}
+function placeFloor(k,type,old,shift){
+  const existing=doc.cells[k];if(existing?.type===type)return false;
+  const c=existing||cell(type);c.type=type;doc.cells[k]=c;
+  for(let d=0;d<4;d++){
+    const n=near(k,d),other=doc.cells[n];if(!other)continue;
+    const a=c.sides[d],b=other.sides[opp(d)];
+    if(!existing&&shift&&old.has(n))a.block=true;
+    if(a.mark?.type==="door"||b.mark?.type==="door")a.block=true;
+    for(const s of [a,b])if(isGate(s.mark?.type))s.mark=null;
+  }
+  geom=null;return true;
+}
+function removeCells(keys){
+  let changed=false;
+  for(const k of keys){const c=doc.cells[k];if(!c)continue;
+    for(let d=0;d<4;d++){
+      const n=near(k,d),other=doc.cells[n];if(!other||keys.has(n))continue;
+      const side=other.sides[opp(d)];
+      if(c.sides[d].mark?.type==="door"&&!side.mark){side.mark=structuredClone(c.sides[d].mark);side.style={...c.sides[d].style}}
+      side.block=false;
+    }
+    delete doc.cells[k];changed=true;
+  }
+  geom=null;return changed;
+}
+// Each cell is subdivided at 1/8 and 7/8. Shared boundaries cancel, including partial room openings.
+const ticks=[0,1,7,8];
+function shape(k,c){
+  const linked=d=>Boolean(doc.cells[near(k,d)]);
+  const has=(i,j)=>c.type==="room"||(i===1&&j===1)||(i===1&&j===0&&linked(0))||(i===2&&j===1&&linked(1))||(i===1&&j===2&&linked(2))||(i===0&&j===1&&linked(3));
+  return Array.from({length:3},(_,j)=>Array.from({length:3},(_,i)=>has(i,j)));
+}
+function geometry(){
+  if(geom)return geom;
+  const parts=new Map(),pieces=[],raw=new Map(),walls=[],byCell=new Map();
+  for(const [k,c] of Object.entries(doc.cells))parts.set(k,shape(k,c));
+  for(const [k,mask] of parts){
+    const [x,y]=xy(k),c=doc.cells[k],runs=new Map();
+    for(let j=0;j<3;j++)for(let i=0;i<3;i++)if(mask[j][i]){
+      const l=x*8+ticks[i],r=x*8+ticks[i+1],t=y*8+ticks[j],b=y*8+ticks[j+1];
+      pieces.push({k,l,r,t,b});
+      for(let d=0;d<4;d++){
+        const ni=i+directions[d][0],nj=j+directions[d][1];
+        const outside=ni<0||ni>2||nj<0||nj>2;
+        if(!outside&&mask[nj][ni])continue;
+        if(outside&&parts.get(near(k,d))?.[(nj+3)%3][(ni+3)%3]&&!isBlocked(k,d))continue;
+        const horiz=d%2===0,fixed=[t,r,b,l][d],lo=horiz?l:t,hi=horiz?r:b;
+        const id=[horiz,fixed,lo,hi].join("/");
+        if(raw.has(id)){raw.get(id).refs.push({k,d});continue}
+        const runId=d+"/"+fixed;
+        if(!runs.has(runId))runs.set(runId,[]);
+        const bit={k,d,horiz,fixed,lo,hi,refs:[{k,d}]};raw.set(id,bit);runs.get(runId).push(bit)
+      }
+    }
+    for(const bits of runs.values()){
+      bits.sort((a,b)=>a.lo-b.lo);let w;
+      for(const bit of bits){
+        if(w&&w.hi===bit.lo){w.hi=bit.hi;w.bits.push(bit)}else{w={...bit,bits:[bit]};walls.push(w)}
+      }
+    }
+  }
+  for(const w of walls){
+    const refs=new Map();for(const b of w.bits)for(const ref of b.refs)refs.set(ref.k+"/"+ref.d,ref);
+    w.refs=[...refs.values()];for(const ref of w.refs){if(!byCell.has(ref.k))byCell.set(ref.k,[]);byCell.get(ref.k).push(w)}
+    w.mark=null;
+  }
+  // Bind each edge symbol to the nearest surviving span on that side.
+  for(const [k,c] of Object.entries(doc.cells))c.sides.forEach((s,d)=>{
+    if(!s.mark)return;const options=(byCell.get(k)||[]).filter(w=>w.refs.some(r=>r.k===k&&r.d===d));
+    const [x,y]=xy(k),goal=((d%2?y:x)+s.mark.pos)*8;
+    options.sort((a,b)=>Math.abs((a.lo+a.hi)/2-goal)-Math.abs((b.lo+b.hi)/2-goal));
+    if(options[0]){options[0].mark=s.mark;options[0].markRef={k,d}}
+  });
+  return geom={pieces,walls,byCell};
+}
+function closestWall(px,py,allowPartition=false){
+  const g=geometry(),x=Math.floor(px),y=Math.floor(py);let best=null,dist=.30;
+  for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)for(const w of g.byCell.get(key(i,j))||[]){
+    const along=w.horiz?px:py,perp=w.horiz?py:px;
+    const delta=Math.hypot(perp-w.fixed/8,along-Math.max(w.lo/8,Math.min(w.hi/8,along)));
+    if(delta<dist){best=w;dist=delta}
+  }
+  if(allowPartition){
+    const k=key(x,y),c=doc.cells[k];
+    if(c)for(let d=0;d<4;d++){
+      const n=near(k,d),other=doc.cells[n];if(!other||isBlocked(k,d))continue;
+      const horiz=d%2===0,f=[y,x+1,y+1,x][d],base=horiz?x:y;
+      const inset=(c.type==="hall"||other.type==="hall") ? .125 : 0;
+      const along=horiz?px:py;
+      const delta=Math.hypot((horiz?py:px)-f,along-Math.max(base+inset,Math.min(base+1-inset,along)));
+      if(delta<dist){best={horiz,fixed:f*8,lo:(base+inset)*8,hi:(base+1-inset)*8,virtual:true,refs:[{k,d},{k:n,d:opp(d)}]};dist=delta}
+    }
+  }
+  return best;
+}
+function css(s){return s.color+Math.round(s.alpha*2.55).toString(16).padStart(2,"0")}
+function line(ctx,x1,y1,x2,y2){ctx.moveTo(x1,y1);ctx.lineTo(x2,y2)}
+function drawIcon(g,x,y,icon){
+  g.save();
+  g.translate(x+.5,y+.5);
+  g.strokeStyle=css(icon.style);
+  g.lineWidth=.045;
+  g.lineCap="round";
+  g.lineJoin="round";
+  g.beginPath();
+  if(icon.type==="ladder"){
+    line(g,-.16,-.32,-.16,.32);line(g,.16,-.32,.16,.32);
+    for(let i=0;i<5;i++)line(g,-.16,-.25+i*.125,.16,-.25+i*.125);
+  } else {
+    // 側面の段形を固定し、斜めの矢印だけを反転する。
+    g.moveTo(-.35,.29);
+    for(let i=0;i<4;i++){
+      const x=-.35+i*.17, y=.29-i*.14;
+      g.lineTo(x+.17,y);
+      g.lineTo(x+.17,y-.14);
+    }
+    if(icon.type==="up"){
+      line(g,-.32,.015,.055,-.32);
+      g.moveTo(-.095,-.315); g.lineTo(.055,-.32); g.lineTo(.045,-.17);
+    }else{
+      line(g,.055,-.32,-.32,.015);
+      g.moveTo(-.31,-.14); g.lineTo(-.32,.015); g.lineTo(-.17,.01);
+    }
+  }
+  g.stroke();
+  g.restore();
+}
+function render(g,scale,transparent=false){
+  g.setTransform(scale,0,0,scale,0,0);g.clearRect(0,0,doc.w,doc.h);
+  if(!transparent){
+    g.fillStyle=doc.bg.color;g.fillRect(0,0,doc.w,doc.h);
+    if(bgImage&&bgSource===doc.bg.src){
+      const iw=bgImage.naturalWidth/64,ih=bgImage.naturalHeight/64;
+      if(doc.bg.mode==="tile"){g.save();g.scale(1/64,1/64);g.fillStyle=g.createPattern(bgImage,"repeat");g.fillRect(0,0,doc.w*64,doc.h*64);g.restore()}
+      else{const f=doc.bg.mode==="width"?doc.w/iw:doc.bg.mode==="height"?doc.h/ih:1;g.drawImage(bgImage,(doc.w-iw*f)/2,(doc.h-ih*f)/2,iw*f,ih*f)}
+    }
+  }
+  const {pieces,walls}=geometry(),floors=new Map();
+  for(const p of pieces){const style=css(doc.cells[p.k].style);if(!floors.has(style))floors.set(style,new Path2D());floors.get(style).rect(p.l/8,p.t/8,(p.r-p.l)/8,(p.b-p.t)/8)}
+  for(const [color,path] of floors){g.fillStyle=color;g.fill(path)}
+  if(doc.grid!=="none"){
+    g.save();if(doc.grid==="floor"){const clip=new Path2D();for(const path of floors.values())clip.addPath(path);g.clip(clip)}
+    g.strokeStyle="rgba(62,79,66,.24)";g.lineWidth=.018;g.beginPath();
+    for(let x=0;x<=doc.w;x++)line(g,x,0,x,doc.h);
+    for(let y=0;y<=doc.h;y++)line(g,0,y,doc.w,y);
+    g.stroke();g.restore();
+  }
+  const strokes=new Map();
+  for(const w of walls){
+    const s=doc.cells[w.k].sides[w.d],a=w.lo/8,b=w.hi/8,m=(a+b)/2,f=w.fixed/8;
+    const color=css(s.style);if(!strokes.has(color))strokes.set(color,new Path2D());const path=strokes.get(color);
+    const span=(p,q)=>w.horiz?line(path,p,f,q,f):line(path,f,p,f,q);
+    if(w.mark){const half=Math.min(.30,(b-a)*.35);span(a,m-half);span(m+half,b)}else span(a,b);
+  }
+  g.lineWidth=.065;g.lineCap="butt";for(const [color,path] of strokes){g.strokeStyle=color;g.stroke(path)}
+  for(const w of walls)if(w.mark){
+    const m=(w.lo+w.hi)/16,f=w.fixed/8,half=Math.min(.3,(w.hi-w.lo)/8*.35);
+    g.save();g.translate(w.horiz?m:f,w.horiz?f:m);if(!w.horiz)g.rotate(Math.PI/2);
+    g.fillStyle=g.strokeStyle=css(w.mark.style);g.lineWidth=.045;
+    if(w.mark.type==="door"){g.fillRect(-half,-.065,2*half,.13)}
+    else{
+      const outward=[0,1].includes(w.markRef.d)?-1:1;
+      g.scale(1,outward);
+      const edgeDistance=[f,doc.w-f,doc.h-f,f][w.markRef.d];
+      g.translate(0,-Math.max(0,.21-edgeDistance));
+      g.beginPath();line(g,0,-.18,0,.18);
+      function head(sign){line(g,-.12,sign*.055,0,sign*.18);line(g,0,sign*.18,.12,sign*.055)}
+      if(w.mark.type!=="entry")head(1);
+      if(w.mark.type!=="exit")head(-1);
+      g.stroke();
+    }
+    g.restore();
+  }
+  for(const [k,c] of Object.entries(doc.cells))if(c.icon)drawIcon(g,...xy(k),c.icon);
+}
+const backing=document.createElement("canvas");let rendered=null,screenScale=0;
+function drawSoon(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
+function draw(){
+  const density=Math.min(window.devicePixelRatio||1,2,8192/(zoom*Math.max(doc.w,doc.h)),Math.sqrt(16000000/(zoom*zoom*doc.w*doc.h)));
+  const unit=Math.max(1,Math.floor(zoom*density)),W=doc.w*unit,H=doc.h*unit;
+  if(rendered!==geometry()||screenScale!==unit){
+    backing.width=W;backing.height=H;render(backing.getContext("2d"),unit);rendered=geom;screenScale=unit;
+  }
+  if(map.width!==W||map.height!==H){map.width=W;map.height=H}
+  map.style.width=doc.w*zoom+"px";map.style.height=doc.h*zoom+"px";
+  const g=map.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.drawImage(backing,0,0);g.setTransform(unit,0,0,unit,0,0);
+  function mark(k,fill,edge){const [x,y]=xy(k);g.fillStyle=fill;g.fillRect(x,y,1,1);g.strokeStyle=edge;g.lineWidth=.035;g.strokeRect(x+.025,y+.025,.95,.95)}
+  for(const k of selection)mark(k,"#40887e36","#40887e");
+  if(hover){
+    if(pasting&&clipboard){const valid=pasteFits(hover.x,hover.y);for(const e of clipboard.items)mark(key(hover.x+e.x,hover.y+e.y),valid?"#46977977":"#db676777",valid?"#285b48":"#b04235")}
+    else if(["wall","door",...gateTypes].includes(element)&&tool==="pen"||tool==="bucket"&&styleKind==="wall"){
+      const w=closestWall(hover.px,hover.py,tool==="pen"&&["wall","door"].includes(element));if(w){g.strokeStyle="#d48829";g.lineWidth=.11;g.beginPath();const f=w.fixed/8;w.horiz?line(g,w.lo/8,f,w.hi/8,f):line(g,f,w.lo/8,f,w.hi/8);g.stroke()}
+    }else mark(key(hover.x,hover.y),"#e7a84720","#b58136");
+  }
+  $("zoomValue").textContent=Math.round(zoom/32*100)+"%";
+  $("applyColor").disabled=!selection.size;$("copy").disabled=$("cut").disabled=$("del").disabled=!selection.size;$("paste").disabled=!clipboard;
+}
+function fit(){zoom=Math.max(2,Math.min(90,Math.floor(Math.min((view.clientWidth-64)/doc.w,(view.clientHeight-64)/doc.h))));drawSoon()}
+function setZoom(v){zoom=Math.max(2,Math.min(128,Math.round(v)));drawSoon()}
+const toolHints={pen:"ドラッグで配置。Shiftを押しながら描くと、既存の床との間に壁が残ります。",select:"マスを選んでコピー・削除・色変更。Escで選択を解除します。",eraser:"なぞったマスを消去します。「記号のみ」で床を残せます。",bucket:"色と不透明度の対象を選び、つながった要素をクリックします。"};
+function buttons(parent,data,action){
+  for(const [value,[icon,text]] of Object.entries(data)){
+    const b=document.createElement("button");b.dataset.value=value;
+    const span=document.createElement("span");span.className="icon";span.textContent=icon;span.ariaHidden="true";b.append(span,text);b.onclick=()=>action(value);$(parent).append(b)
+  }
+}
+function chooseTool(v){tool=v;pasting=false;sync();drawSoon()}
+buttons("tools",toolDefs,chooseTool);
+buttons("elements",labels,v=>{element=v;styleKind=group(v);chooseTool("pen")});
+for(const [v,label] of Object.entries(kinds))$("styleKind").add(new Option(label,v));
+function sync(){
+  for(const [id,current] of [["tools",tool],["elements",element]])for(const b of $(id).children){b.classList.toggle("active",b.dataset.value===current);b.setAttribute("aria-pressed",String(b.dataset.value===current))}
+  $("toolHint").textContent=toolHints[tool];$("selectOptions").hidden=tool!=="select";$("eraseOptions").hidden=tool!=="eraser";
+  $("title").textContent=doc.name+(revision!==savedRev?" •":"");$("mapName").value=doc.name;$("dimensions").textContent=doc.w+" × "+doc.h+" マス";
+  $("grid").value=doc.grid;$("bgColor").value=doc.bg.color;$("bgMode").value=doc.bg.mode;$("removeBg").disabled=!doc.bg.src;
+  $("styleKind").value=styleKind;const s=doc.defaults[styleKind];$("color").value=s.color;$("alpha").value=s.alpha;$("alphaOut").value=s.alpha+"%";
+  $("undo").disabled=!undoStack.length;$("redo").disabled=!redoStack.length;
+}
+function switchTab(settings){$("settings").hidden=!settings;$("editing").hidden=settings;$("mapTab").classList.toggle("active",settings);$("editTab").classList.toggle("active",!settings)}
+$("mapTab").onclick=()=>switchTab(true);$("editTab").onclick=()=>switchTab(false);
+$("styleKind").onchange=e=>{styleKind=e.target.value;if(styleKind==="wall"&&tool==="pen")element="wall";sync();drawSoon()};
+const railColors=[["赤1号","赤","#b11d2c"],["赤2号","えんじ色","#872732"],["赤3号","赤茶色","#7e433e"],["赤7号","マルーン","#583133"],["赤11号","スカーレット","#c2302a"],["赤13号","小豆色","#8b474b"],["ぶどう色2号","ぶどう色","#432c28"],["とび色2号","とび色","#7a5241"],["朱色1号","オレンジバーミリオン","#ffae8a"],["朱色3号","朱色","#e14024"],["朱色4号","金赤色","#b63f28"],["朱色5号","柿色","#ce543f"],["黄1号","黄色","#ffc000"],["黄4号","薄黄色","#eecd73"],["黄5号","マリーゴールドイエロー","#e5b349"],["黄6号","薄卵色","#fde4a0"],["クリーム1号","薄茶色","#dcbe99"],["クリーム4号","小麦色","#d6ae89"],["クリーム9号","アイボリー","#d1c0ad"],["クリーム10号","アイボリーホワイト","#f6e2d1"],["クリーム12号","クリームホワイト","#f2e3d5"],["黄かん色","みかん色","#cd6d22"],["黄かっ色1号","黄褐色","#ad7d4e"],["淡緑1号","薄緑色","#aab3a0"],["淡緑3号","ミストグリーン","#879a86"],["淡緑6号","若葉色","#a2bd95"],["淡緑7号","シルバーグリーン","#c2baab"],["黄緑6号","萌黄色","#84ad54"],["黄緑7号","黄緑色","#6ab547"],["緑2号","ダークグリーン","#384e36"],["緑14号","モスグリーン","#2b5f2a"],["灰緑2号","灰緑色","#798a84"],["灰緑3号","スレートグリーン","#436065"],["青緑3号","青緑色","#008c79"],["青緑6号","鉄色","#113433"],["青9号","そら色","#5d7ea3"],["青15号","インクブルー","#243d5c"],["青19号","スレートブルー","#50687b"],["青20号","ブライトブルー","#113c70"],["青22号","みず色","#0088a2"],["薄茶色4号","サンドベージュ","#bda393"],["薄茶色5号","肌色","#de987c"],["薄茶色6号","茶ねずみ色","#b7a49f"],["薄茶色13号","薄茶色","#dcc6b9"],["薄茶色14号","白茶色","#e5d2c5"],["薄茶色15号","ココアブラウン","#7e5f4d"],["薄茶色17号","ベージュ","#b38e6f"],["黒","ブラック","#262626"],["ねずみ色1号","ねずみ色","#797979"],["灰色1号","灰色","#939393"],["灰色8号","シルバーグレー","#adadad"],["灰色9号","パールホワイト","#c8c8c8"],["灰色16号","フロスティホワイト","#d3d3d3"],["白色","ホワイト","#e6e6e6"]];
+let paletteFor="style";const recentColors=[];
+function rememberColor(color){
+  if(!color||recentColors[0]===color)return;
+  const i=recentColors.indexOf(color);if(i>=0)recentColors.splice(i,1);
+  recentColors.unshift(color);recentColors.length=Math.min(10,recentColors.length);
+}
+function applyPickedColor(color,forBg){
+  rememberColor(color);
+  const old=forBg?doc.bg.color:doc.defaults[styleKind].color;
+  if(old===color)return;
+  change(()=>{if(forBg)doc.bg.color=color;else doc.defaults[styleKind].color=color});
+}
+function swatch(label,color,description){
+  const b=document.createElement("button"),chip=document.createElement("i");
+  chip.style.background=color;b.title=description+" "+color;b.setAttribute("aria-label",b.title);b.append(chip,label);
+  b.onclick=()=>{applyPickedColor(color,paletteFor==="bg");$("palette").close()};return b;
+}
+for(const [name,description,color] of railColors)$("railColors").append(swatch(name,color,name+" "+description));
+function openPalette(target){
+  paletteFor=target;$("paletteTitle").textContent=(target==="bg"?"背景":kinds[styleKind])+"の色を選ぶ";
+  $("historyColors").replaceChildren(...recentColors.map(c=>swatch(c,c,c)));
+  if(!recentColors.length)$("historyColors").textContent="まだ履歴はありません";
+  $("palette").showModal();
+}
+$("stylePalette").onclick=()=>openPalette("style");$("bgPalette").onclick=()=>openPalette("bg");
+$("color").onchange=e=>applyPickedColor(e.target.value,false);
+$("alpha").oninput=e=>{$("alphaOut").value=e.target.value+"%"};
+$("alpha").onchange=e=>change(()=>{doc.defaults[styleKind].alpha=+e.target.value});
+$("undo").onclick=()=>restore(undoStack,redoStack);$("redo").onclick=()=>restore(redoStack,undoStack);
+$("less").onclick=()=>setZoom(zoom/1.24);$("more").onclick=()=>setZoom(zoom*1.24);$("fit").onclick=fit;
+function colorTargets(keys,kind){
+  const style=()=>({...doc.defaults[kind]});let changed=false;
+  if(kind==="wall"||kind==="door"||isGate(kind)){
+    const walls=new Set();for(const k of keys)for(const w of geometry().byCell.get(k)||[])walls.add(w);
+    for(const w of walls){if(kind==="wall"){for(const r of w.refs)doc.cells[r.k].sides[r.d].style=style();changed=true}else if(w.mark?.type===kind){w.mark.style=style();changed=true}}
+  }else for(const k of keys){const c=doc.cells[k];if(!c)continue;if(kind==="floor"){c.style=style();changed=true}else if(c.icon){c.icon.style=style();changed=true}}
+  if(changed)rememberColor(doc.defaults[kind].color);
+  return changed;
+}
+$("applyColor").onclick=()=>change(()=>colorTargets(selection,styleKind));
+function wallFlood(start){
+  const endpoint=(w,n)=>w.horiz?key(n,w.fixed):key(w.fixed,n);const nodes=new Map();
+  for(const w of geometry().walls)for(const n of [w.lo,w.hi]){const k=endpoint(w,n);if(!nodes.has(k))nodes.set(k,[]);nodes.get(k).push(w)}
+  const seen=new Set([start]),q=[start];while(q.length){const w=q.pop();for(const n of [w.lo,w.hi])for(const v of nodes.get(endpoint(w,n)))if(!seen.has(v)){seen.add(v);q.push(v)}}
+  for(const w of seen)for(const r of w.refs)doc.cells[r.k].sides[r.d].style={...doc.defaults.wall};
+}
+function bucketAt(p){
+  if(selection.size)return colorTargets(selection,styleKind);
+  if(["wall","door",...gateTypes].includes(styleKind)){
+    const w=closestWall(p.px,p.py);if(!w)return false;
+    if(styleKind==="wall"){wallFlood(w);return true}
+    if(w.mark?.type!==styleKind)return false;w.mark.style={...doc.defaults[styleKind]};return true;
+  }
+  const k=key(p.x,p.y);if(!doc.cells[k])return false;
+  const seen=new Set([k]),q=[k];
+  if(styleKind==="floor")while(q.length){const a=q.pop();for(let d=0;d<4;d++){const n=near(a,d);if(doc.cells[n]&&!isBlocked(a,d)&&!seen.has(n)){seen.add(n);q.push(n)}}}
+  return colorTargets(seen,styleKind);
+}
+function paint(p){
+  const k=key(p.x,p.y);
+  if(tool==="select"){if($("selMode").value==="free")selection.add(k);else{selection.clear();for(let x=Math.min(stroke.start.x,p.x);x<=Math.max(stroke.start.x,p.x);x++)for(let y=Math.min(stroke.start.y,p.y);y<=Math.max(stroke.start.y,p.y);y++)selection.add(key(x,y))}return false}
+  if(tool==="eraser"){
+    if($("eraseMode").value==="all")return removeCells(new Set([k]));
+    const w=closestWall(p.px,p.py);if(w?.mark){doc.cells[w.markRef.k].sides[w.markRef.d].mark=null;return true}
+    if(doc.cells[k]?.icon){doc.cells[k].icon=null;return true}return false;
+  }
+  if(tool==="bucket")return bucketAt(p);
+  if(element==="room"||element==="hall")return placeFloor(k,element,stroke.old,stroke.shift);
+  if(["up","down","ladder"].includes(element)){if(!doc.cells[k])return false;doc.cells[k].icon={type:element,style:{...doc.defaults.stair}};return true}
+  const w=closestWall(p.px,p.py,element==="wall"||element==="door");if(!w)return false;
+  if(w.virtual){
+    for(const r of w.refs){const side=doc.cells[r.k].sides[r.d];side.block=true;side.style={...doc.defaults.wall}}
+  }
+  if(element==="wall"){for(const r of w.refs)doc.cells[r.k].sides[r.d].style={...doc.defaults.wall};return true}
+  const ref=w.markRef||w.refs.find(r=>r.k===k)||w.refs[0],n=doc.cells[near(ref.k,ref.d)];
+  if(isGate(element)&&n){updateStatus("出入口は空白または地図の外に面した壁に置けます。");return false}
+  const a=xy(ref.k),side=doc.cells[ref.k].sides[ref.d];side.mark={type:element,style:{...doc.defaults[element]},pos:(w.lo+w.hi)/16-a[w.horiz?0:1]};
+  if(n&&element==="door")side.block=true;
+  return true;
+}
+function copySelection(){
+  if(!selection.size)return false;
+  const positions=[...selection].map(xy),x0=Math.min(...positions.map(p=>p[0])),y0=Math.min(...positions.map(p=>p[1]));
+  const items=positions.map(([x,y])=>{const k=key(x,y),c=structuredClone(doc.cells[k]||null);
+    if(c)for(let d=0;d<4;d++){const n=near(k,d),ns=doc.cells[n]?.sides[opp(d)];if(ns&&!selection.has(n)&&isBlocked(k,d)){c.sides[d].block=true;if(!c.sides[d].mark&&ns.mark)c.sides[d].mark=structuredClone(ns.mark);const w=(geometry().byCell.get(k)||[]).find(w=>w.refs.length>1&&w.refs.some(r=>r.k===k&&r.d===d));if(w)c.sides[d].style={...doc.cells[w.k].sides[w.d].style}}}
+    return {x:x-x0,y:y-y0,c}});
+  clipboard={items,w:Math.max(...items.map(e=>e.x))+1,h:Math.max(...items.map(e=>e.y))+1};$("paste").disabled=false;updateStatus(selection.size+"マスをコピーしました。");drawSoon();return true;
+}
+function deleteSelection(){if(selection.size)change(()=>removeCells(selection))}
+function pasteFits(x,y){return x>=0&&y>=0&&x+clipboard.w<=doc.w&&y+clipboard.h<=doc.h}
+function startPaste(){if(!clipboard)return;tool="select";pasting=true;sync();updateStatus("貼り付け先の左上をクリック。Escでキャンセル。");drawSoon()}
+function pasteAt(x,y){
+  if(!pasteFits(x,y)){updateStatus("地図の内側に収まる位置を選んでください。");return}
+  change(()=>{
+    const keys=new Set(clipboard.items.map(e=>key(x+e.x,y+e.y)));removeCells(keys);
+    for(const e of clipboard.items)if(e.c)doc.cells[key(x+e.x,y+e.y)]=structuredClone(e.c);
+    for(const k of keys){const c=doc.cells[k];if(!c)continue;for(let d=0;d<4;d++){const n=doc.cells[near(k,d)];if(!n)continue;const a=c.sides[d],b=n.sides[opp(d)];if(isGate(a.mark?.type))a.mark=null;if(isGate(b.mark?.type))b.mark=null;if(a.mark?.type==="door"||b.mark?.type==="door"){a.block=true;if(a.mark&&b.mark)b.mark=null}}}
+    selection=keys;pasting=false;updateStatus("貼り付けました。");
+  });
+}
+$("copy").onclick=copySelection;$("cut").onclick=()=>{if(copySelection())deleteSelection()};$("paste").onclick=startPaste;$("del").onclick=deleteSelection;
+function position(e){const b=map.getBoundingClientRect(),px=(e.clientX-b.left)/zoom,py=(e.clientY-b.top)/zoom;return {px,py,x:Math.floor(px),y:Math.floor(py)}}
+function applyPoint(p){if(!inMap(p.x,p.y))return;const changed=paint(p);if(changed){if(tool==="pen"||tool==="bucket")rememberColor(doc.defaults[tool==="pen"?group(element):styleKind].color);stroke.changed=true;geom=null}drawSoon()}
+map.onpointerdown=e=>{
+  if(stroke||e.button>1)return;e.preventDefault();const p=position(e);map.setPointerCapture(e.pointerId);
+  if(space||e.button===1){stroke={pan:true,cx:e.clientX,cy:e.clientY,left:view.scrollLeft,top:view.scrollTop};map.style.cursor="grabbing";return}
+  if(pasting){pasteAt(p.x,p.y);return}
+  stroke={start:p,last:p,before:tool==="select"?null:snapshot(),old:tool==="pen"&&e.shiftKey?new Set(Object.keys(doc.cells)):new Set(),shift:e.shiftKey,changed:false};applyPoint(p)
+};
+map.onpointermove=e=>{
+  if(stroke?.pan){view.scrollLeft=stroke.left+stroke.cx-e.clientX;view.scrollTop=stroke.top+stroke.cy-e.clientY;return}
+  const p=position(e);hover=inMap(p.x,p.y)?p:null;$("coord").textContent=hover?"X "+(p.x+1)+"   Y "+(p.y+1):"";
+  if(stroke&&tool!=="bucket"&&hover){
+    const a=stroke.last,steps=Math.max(1,Math.ceil(2*Math.max(Math.abs(p.px-a.px),Math.abs(p.py-a.py))));
+    for(let i=1;i<=steps;i++){const px=a.px+(p.px-a.px)*i/steps,py=a.py+(p.py-a.py)*i/steps;applyPoint({px,py,x:Math.floor(px),y:Math.floor(py)})}stroke.last=p
+  }
+  drawSoon();
+};
+map.onpointerleave=()=>{hover=null;$("coord").textContent="";drawSoon()};
+function endStroke(){if(!stroke)return;const s=stroke;stroke=null;map.style.cursor=space?"grab":"crosshair";if(s.changed)commit(s.before);else drawSoon()}
+map.onpointerup=e=>{if(stroke&&!stroke.pan&&tool!=="bucket"){const p=position(e);if(inMap(p.x,p.y)&& (p.x!==stroke.last.x||p.y!==stroke.last.y))map.onpointermove(e)}endStroke()};map.onpointercancel=map.onlostpointercapture=endStroke;
+view.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*(e.deltaY<0?1.15:1/1.15))}},{passive:false});
+function stillWanted(){return revision===savedRev||confirm("未保存の変更があります。現在の地図を閉じますか？")}
+function showSize(create){
+  const d=$("sizeDialog");d.dataset.create=String(create);$("sizeTitle").textContent=create?"新しい地図":"マス数を変更";$("sizeGo").textContent=create?"作成":"変更";
+  $("cols").value=create?30:doc.w;$("rows").value=create?20:doc.h;sizeHint();d.showModal()
+}
+function sizeHint(){const create=$("sizeDialog").dataset.create==="true",w=+$("cols").value,h=+$("rows").value;let count=0;
+  if(!create)for(const k of Object.keys(doc.cells)){const [x,y]=xy(k);if(x>=w||y>=h)count++}
+  $("sizeHint").textContent=create?"正方形のマスを縦横1～100個で指定します。":count?"左上を基準に、横"+w+"列・縦"+h+"行の外にある床"+count+"マスと付属の記号を削除します。":"左上を基準に地図の大きさを変更します。";
+}
+$("cols").oninput=$("rows").oninput=sizeHint;$("newMap").onclick=()=>{$("newWarning").textContent=revision!==savedRev?"「"+doc.name+"」の未保存の変更は、新しい地図を作成すると破棄されます。":"新しい地図を作成すると現在の地図を閉じます。未保存の作業は破棄されます。";$("newDialog").showModal()};
+$("continueNew").onclick=()=>{$("newDialog").close();showSize(true)};$("resize").onclick=()=>showSize(false);
+$("sizeForm").onsubmit=e=>{
+  e.preventDefault();const w=+$("cols").value,h=+$("rows").value;
+  if($("sizeDialog").dataset.create==="true"){resetDoc(project(w,h));updateStatus("新しい地図に床を描いてみましょう。")}
+  else{change(()=>{const out=new Set(Object.keys(doc.cells).filter(k=>{const [x,y]=xy(k);return x>=w||y>=h}));removeCells(out);doc.w=w;doc.h=h;selection.clear();pasting=false});fit()}
+  $("sizeDialog").close();
+};
+for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>b.closest("dialog").close();
+$("mapName").onchange=e=>change(()=>{doc.name=e.target.value.trim()||"無題の地図"});
+$("grid").onchange=e=>change(()=>{doc.grid=e.target.value});
+$("bgColor").onchange=e=>applyPickedColor(e.target.value,true);
+$("bgMode").onchange=e=>change(()=>{doc.bg.mode=e.target.value});
+function decodeImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("背景画像を読み込めません。"));img.src=src})}
+async function refreshImage(){
+  const ticket=++imageTicket,src=doc.bg.src;
+  if(src&&src===bgSource&&bgImage)return;
+  bgImage=null;bgSource="";rendered=null;
+  if(!src)return;
+  try{const img=await decodeImage(src);if(ticket===imageTicket){bgImage=img;bgSource=src;rendered=null;drawSoon()}}catch(e){if(ticket===imageTicket)updateStatus(e.message)}
+}
+// Small seamless background tiles are generated locally and embedded into the project as PNGs.
+function createTile(theme){
+  const tile=document.createElement("canvas");tile.width=tile.height=256;
+  const g=tile.getContext("2d");let seed=3291;
+  const noise=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+  if(theme==="stone"){
+    g.fillStyle="#898b7d";g.fillRect(0,0,256,256);
+    for(let row=0;row<4;row++)for(let col=-1;col<3;col++){
+      const x=col*128+(row%2)*64,y=row*64,shade=145+((row*7+((col+2)%2)*13)%17);
+      g.fillStyle="rgb("+shade+","+(shade+1)+","+(shade-12)+")";g.fillRect(x+1,y+1,126,62);
+      g.strokeStyle="#bbbcaa";g.lineWidth=1;g.beginPath();line(g,x+3,y+60,x+3,y+3);line(g,x+3,y+3,x+125,y+3);g.stroke();
+    }
+    for(let i=0;i<8500;i++){g.fillStyle=noise()>.5?"#fff1":"#15201412";g.fillRect(noise()*256,noise()*256,1+noise()*2,1)}
+  }else{
+    g.fillStyle="#7c8c8c";g.fillRect(0,0,256,256);
+    for(let y=0;y<256;y+=128)for(let x=0;x<256;x+=128){
+      g.fillStyle="#9caaa9";g.fillRect(x+1,y+1,126,126);g.strokeStyle="#829390";g.strokeRect(x+5.5,y+5.5,117,117);
+      for(const dx of [12,116])for(const dy of [12,116]){g.fillStyle="#667878";g.beginPath();g.arc(x+dx,y+dy,2,0,Math.PI*2);g.fill()}
+      g.fillStyle="#74898a";for(let i=0;i<5;i++)g.fillRect(x+17+i*5,y+107,3,6);
+    }
+  }
+  return tile.toDataURL("image/png");
+}
+const textureCanvas=(()=>{
+const size=256;
+const materials=[
+ {theme:"森林",variants:[["苔むす林床","moss"],["落ち葉と腐葉土","litter"],["密林の樹冠・空撮","canopy"]]},
+ {theme:"平原",variants:[["若草と野花","meadow"],["風になびく枯草","steppe"],["細葉の草地","turf"]]},
+ {theme:"砂の洞窟",variants:[["淡い風紋の砂床","dune"],["赤砂岩の露頭","sandstone"]]},
+ {theme:"溶岩の洞窟",variants:[["溶岩の亀裂","fissure"],["縄状溶岩","rope"]]},
+ {theme:"コンクリート",variants:[["打ち放し","cast"],["杉板型枠","board"]]},
+ {theme:"サイバー空間",variants:[["青緑の回路基板","circuit"],["青緑の立体格子","lattice"]]},
+ {"theme":"木板","variants":[["蜂蜜色の床板","oak"],["風化した甲板","deck"]]},
+ {"theme":"灰色の天然岩","variants":[["割れた岩盤","bedrock"],["濡れた丸石","cobble"]]},
+ {"theme":"踏み固めた土","variants":[["乾いた街道","dirt"],["砂利混じりの赤土","redsoil"]]},
+ {"theme":"浅瀬の水底","variants":[["陽の差す砂底","lagoon"],["小石が透ける渓流","brook"]]},
+ {"theme":"雪と氷","variants":[["吹き寄せた新雪","snow"],["氷河の青氷","ice"]]},
+ {"theme":"ぬかるみ","variants":[["轍の泥道","rut"],["湿原の水たまり","marsh"]]},
+ {"theme":"淡色のタイル床","variants":[["象牙色の八角タイル","ivory"],["青磁の小角タイル","celadon"]]},
+ {"theme":"錆びた鋼板","variants":[["赤錆の継ぎ板","rust"],["剝がれた青塗装","paint"]]},
+ {"theme":"金属グレーチング","variants":[["平行スリット","slot"],["エキスパンドメタル","mesh"]]},
+ {theme:"羊皮紙",variants:[["生成りの羊皮紙","vellum"],["飴色の古羊皮紙","agedHide"]]}
+];
+const TAU=2*Math.PI;
+function wrap(value,period){return ((value%period)+period)%period}
+function limit(n,lo=0,hi=1){return Math.min(hi,Math.max(lo,n))}
+function mix(a,b,t){return a+(b-a)*t}
+function seeded(seed){return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}}
+function palette(...stops){
+  const rgb=stops.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)));
+  return Array.from({length:256},(_,i)=>{const t=i*(rgb.length-1)/255,a=Math.floor(t),b=Math.min(a+1,rgb.length-1);return rgb[a].map((v,k)=>Math.round(mix(v,rgb[b][k],t-a)))});
+}
+const ramps={
+ moss:palette("#283a33","#3e5140","#687352","#87905c","#a0a776"),
+ litter:palette("#322f2b","#514333","#735844","#886f4a","#a78a61"),
+ meadow:palette("#506346","#748455","#95a76c","#aec686","#c2cc8a"),
+ steppe:palette("#77704b","#968357","#b6a16f","#c7b68a","#dbca9e"),
+ dune:palette("#957654","#b79870","#d0b389","#e1c8a1","#eedab7"),
+ sandstone:palette("#724939","#965e46","#b57957","#c89468","#deae81"),
+ fissure:palette("#20202b","#282933","#34343a","#464248","#5b5150"),
+ rope:palette("#39262a","#4b3031","#704137","#895440","#af7453"),
+ cast:palette("#828a87","#989f9b","#b2b6b0","#c5c8bf","#d4d4cc"),
+ board:palette("#737872","#8c928a","#a3a69b","#b8b9aa","#c8c6b8"),
+ circuit:palette("#102733","#122f3a","#143440","#1d414a","#23545b"),
+ lattice:palette("#102733","#122f3a","#143440","#1d414a","#23545b")
+};
+function noiseField(random){
+  const fields=new Map();
+  return (x,y,n)=>{
+    if(!fields.has(n))fields.set(n,Float32Array.from({length:n*n},random));
+    const values=fields.get(n),px=wrap(x,size)*n/size,py=wrap(y,size)*n/size;
+    const ix=Math.floor(px),iy=Math.floor(py),ax=px-ix,ay=py-iy;
+    const sx=ax*ax*(3-2*ax),sy=ay*ay*(3-2*ay),i2=(ix+1)%n,j2=(iy+1)%n;
+    return mix(mix(values[iy*n+ix],values[iy*n+i2],sx),mix(values[j2*n+ix],values[j2*n+i2],sx),sy);
+  };
+}
+function lavaCells(random){
+  const n=4,step=size/n;
+  const points=Array.from({length:n*n},()=>[(.16+.68*random())*step,(.16+.68*random())*step]);
+  return (x,y)=>{
+    const gx=Math.floor(x/step),gy=Math.floor(y/step);let d1=1e6,d2=1e6;
+    for(let j=gy-1;j<=gy+1;j++)for(let i=gx-1;i<=gx+1;i++){
+      const p=points[wrap(j,n)*n+wrap(i,n)],dx=x-i*step-p[0],dy=y-j*step-p[1],d=dx*dx+dy*dy;
+      if(d<d1){d2=d1;d1=d}else if(d<d2)d2=d;
+    }
+    return Math.sqrt(d2)-Math.sqrt(d1);
+  };
+}
+function baseTexture(ctx,id,random){
+  const image=ctx.createImageData(size,size),data=image.data;
+  const noise=noiseField(random),distance=lavaCells(random),colors=ramps[id];
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const broad=noise(x,y,4),mid=noise(x,y,13),fine=noise(x,y,41),grain=random()-.5;
+    let t=.46*broad+.32*mid+.22*fine+grain*.12,heat=0;
+    switch(id){
+      case "moss":t+=(fine-.5)*.35;break;
+      case "litter":t=.24+.34*broad+.25*mid+.22*(fine-.5)+grain*.21;break;
+      case "meadow":t+=(noise(x,y,7)-.5)*.23;break;
+      case "steppe":t=.68*t+.32*noise(x+2*y,y*2,8);break;
+      case "dune":{
+        const phase=TAU*(5*y/size+2*x/size+1.5*broad+.35*mid);
+        const ridge=.5+.5*Math.sin(phase);
+        t=.64+.095*(broad-.5)+.07*(mid-.5)+.092*Math.pow(ridge,2)-.052*Math.pow(1-ridge,3)+grain*.07;break;
+      }
+      case "sandstone":{
+        const phase=TAU*(3*y/size+x/size+1.9*noise(x,y,3)+.24*mid);
+        t=.49+.16*Math.sin(phase)+.105*Math.sin(phase*3+.4)+.07*Math.sin(phase*7)+.25*(mid-.5)+grain*.16;break;
+      }
+      case "fissure":{
+        const gap=distance(x+(broad-.5)*20+(fine-.5)*4,y+(mid-.5)*15);
+        t=.16+.36*mid+.20*fine+.16*Math.exp(-Math.pow((gap-5)/2,2))+grain*.15;
+        heat=Math.exp(-Math.pow(gap/(1.65+1.75*broad),1.28));break;
+      }
+      case "rope":{
+        const phase=TAU*(4*y/size+2*x/size+2.8*noise(x,y,3)+.64*mid);
+        const fold=.5+.5*Math.sin(phase);
+        t=.18+.42*Math.pow(fold,.7)+.12*Math.sin(phase+.8)+.17*mid+grain*.12;
+        heat=Math.pow(1-fold,9)*Math.max(0,2.3*(noise(x+29,y-8,4)-.26));break;
+      }
+      case "cast":t=.5+.52*(broad-.5)+.22*(mid-.5)+grain*.28;break;
+      case "board":{
+        const board=Math.floor(y/32),grainLine=noise(x,y*8,8);
+        t=.47+.25*(broad-.5)+.19*(grainLine-.5)+.15*Math.sin(TAU*(y*25/256+broad*2+.36*mid))+grain*.13+.045*Math.cos(board*TAU/8);break;
+      }
+      case "circuit":case "lattice":t=.48+.24*(broad-.5)+grain*.10;break;
+    }
+    const rgb=colors[Math.round(limit(t)*255)],offset=4*(y*size+x);
+    heat=limit(heat);
+    for(let c=0;c<3;c++){
+      let value=rgb[c];
+      if(heat>.003){const hot=[255,123+82*heat,29+77*heat];value=mix(value,hot[c],Math.pow(heat,.64))}
+      data[offset+c]=value;
+    }
+    data[offset+3]=255;
+  }
+  ctx.putImageData(image,0,0);
+}
+// Motifs crossing a tile edge are drawn again on the opposite edge.
+function stamp(ctx,x,y,r,draw){
+  x=wrap(x,size);y=wrap(y,size);
+  const xs=[x],ys=[y];
+  if(x<r)xs.push(x+size);if(x>size-r)xs.push(x-size);
+  if(y<r)ys.push(y+size);if(y>size-r)ys.push(y-size);
+  for(const px of xs)for(const py of ys){ctx.save();ctx.translate(px,py);draw(ctx);ctx.restore()}
+}
+function stroke(ctx,points,col,width=1){
+  ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.strokeStyle=col;ctx.lineWidth=width;ctx.stroke();
+}
+function dot(g,x,y,rx,ry,col,angle=0){
+  g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,angle,0,TAU);g.fill();
+}
+function detail(ctx,id,random){
+  const r=random,between=(a,b)=>mix(a,b,r()),pick=items=>items[Math.floor(r()*items.length)];
+  ctx.lineJoin="round";ctx.lineCap="round";
+  function scatter(n,radius,make){for(let i=0;i<n;i++){const x=r()*size,y=r()*size,paint=make();stamp(ctx,x,y,radius,paint)}}
+  if(id==="moss"){
+    scatter(1150,4,()=>{const col=pick(["#b4c17d65","#bcc49450","#5b754c77","#3046387a"]),s=between(.5,2.3);return g=>dot(g,0,0,s,s*.75,col)});
+    scatter(30,20,()=>{
+      const angle=r()*TAU,len=between(7,18),col=pick(["#789562","#95ab75","#738c59","#678258"]);
+      return g=>{g.rotate(angle);stroke(g,[[0,0],[1,-len*.5],[0,-len]],"#354e3d",1);
+        for(let j=1;j<=6;j++){const v=j/7,w=len*.24*Math.sin(v*Math.PI);
+          for(const side of [-1,1]){const y=-v*len;dot(g,side*w*.56,y-1.3,w*.68,.8,col,side*-.51)}}
+      };
+    });
+  }else if(id==="litter"){
+    scatter(195,13,()=>{const a=r()*TAU,l=between(3.5,10),w=between(1.4,3.6),col=pick(["#af8351","#967247","#b08b59","#70533b","#8b6846","#b29566"]);return g=>{
+      g.rotate(a);g.fillStyle=col;g.beginPath();g.moveTo(-l*.55,0);g.quadraticCurveTo(-1,-w*1.6,l*.55,-.5);g.quadraticCurveTo(1,w*1.4,-l*.55,0);g.fill();stroke(g,[[-l*.68,.2],[l*.38,-.4]],"#614b39aa",.55)
+    }});
+    scatter(28,13,()=>{const a=r()*TAU,l=between(5,11);return g=>{g.rotate(a);stroke(g,[[-l,0],[-1,1],[l,-2]],"#4b4034",1.4);stroke(g,[[1,.7],[4,3]],"#594a38",1)}});
+  }else if(id==="meadow"||id==="steppe"){
+    const dry=id==="steppe";
+    scatter(dry?470:650,16,()=>{const angle=dry?between(.7,1.23):between(-.8,.8),len=between(2,8),col=pick(dry?["#83774dab","#caba8c","#d3bf8a","#9c895d"]:["#6a8151","#95ac72","#adc687","#738d58"]);return g=>{
+      g.rotate(angle);stroke(g,[[-1,0],[-1.6,-len*.5],[-3,-len*.8]],col,.8);stroke(g,[[0,0],[.4,-len*.65],[1.3,-len]],col,1);
+    }});
+    if(!dry)scatter(32,6,()=>{const col=pick(["#eadfaa","#dfd9b0","#d8c18d"]),a=r()*TAU;return g=>{g.rotate(a);for(let i=0;i<4;i++){const ang=i*TAU/4;dot(g,Math.cos(ang),Math.sin(ang),.95,.75,col,ang)}dot(g,0,0,.66,.66,"#c0a860")}});
+  }else if(id==="cast"||id==="board"){
+    scatter(880,4,()=>{const rad=between(.27,1.45),s=between(.5,1),dark=pick(["#4f565144","#555a5244","#62675e60"]);return g=>{dot(g,0,.55,rad,rad*s,"#e2e3d64a");dot(g,0,0,rad,rad*s,dark)}});
+    if(id==="board")for(let y=0;y<size;y+=32){stroke(ctx,[[0,y+.6],[256,y+.6]],"#50564a77",1);stroke(ctx,[[0,y+2],[256,y+2]],"#e4e0c860",1)}
+    else for(const y of [43,171])for(const x of [67,195]){
+      dot(ctx,x,y+.8,3.1,3.1,"#e3e3d9");dot(ctx,x,y,3.1,3.1,"#737b77");dot(ctx,x+.25,y+.5,2.2,2.2,"#919994");dot(ctx,x,y,1,1,"#6c756e")
+    }
+  }else if(id==="circuit"){
+    // Tracks use 45-degree bends and paired vias.
+    for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+      const x=col*64+6,y=row*64+7,rot=Math.floor(r()*4)*Math.PI/2;
+      stamp(ctx,x+25,y+25,52,g=>{g.rotate(rot);for(let j=0;j<3;j++){
+        const off=j*5,pts=[[-34,-14+off],[-14,-14+off],[-3,-3+off],[13,-3+off],[22,6+off],[32,6+off]];
+        stroke(g,pts,j===1?"#52a69d":"#2b7373",j===1?1.6:1);
+        dot(g,32,6+off,2.1,2.1,"#568d89");dot(g,32,6+off,1,1,"#17353e");
+      }g.fillStyle="#31565c";g.fillRect(-8,15,9,6);g.fillStyle="#82aca1";g.fillRect(-8,15,2,6);g.fillRect(-1,15,2,6)});
+    }
+  }else if(id==="lattice"){
+    for(let row=0;row<8;row++)for(let col=0;col<4;col++){
+      const x=col*64+(row%2)*32,y=row*32,bright=r()>.76;
+      stamp(ctx,x,y,36,g=>{
+        stroke(g,[[-32,0],[0,-16],[32,0],[0,16],[-32,0]],bright?"#52a69d":"#2b7373",1);
+        stroke(g,[[0,16],[0,28],[32,12],[32,0]],"#31565c",1);stroke(g,[[-32,0],[-32,12],[0,28]],"#17353e",1);
+        if(bright){stroke(g,[[-18,-1],[-2,-9],[7,-5]],"#82aca1",1.6);dot(g,8,-5,1.7,1.7,"#82aca1")}
+      });
+    }
+  }
+}
+// All fields wrap over one 256 px tile; a fixed seed keeps exported maps reproducible.
+const extendedStops={
+ canopy:["#142f2c","#29483b","#3d6148","#5d8156","#83a367","#a3b579"],
+ turf:["#465f37","#68824c","#839858","#a5b16d"],
+ oak:["#67472f","#936440","#b18152","#c59764","#d4ad79"],
+ deck:["#575a52","#7d7a68","#9a9780","#b2aa90","#c1bbaa"],
+ bedrock:["#40484b","#596164","#747a79","#92948d","#a8aba2"],
+ cobble:["#364747","#526260","#79857c","#92978c","#b2b4a6"],
+ dirt:["#836a50","#a48965","#b79d76","#c8b28f"],
+ redsoil:["#795441","#9b6f51","#b38160","#c49a73"],
+ lagoon:["#598988","#76ac9d","#9dc5a4","#cbd5ac","#dfe2bd"],
+ brook:["#355c64","#517c7d","#709b94","#8fada0","#acc1ae"],
+ snow:["#aabfce","#c6d7dc","#e0e8e6","#f3f3e8","#fcfaf1"],
+ ice:["#527e94","#72a1b5","#92b9c9","#b3d5dd","#d3e7ea"],
+ rut:["#483f33","#65543c","#7a6647","#978261","#a69a75"],
+ marsh:["#384b42","#4f604b","#6e7452","#858761"],
+ ivory:["#a69f91","#cbc3ad","#ddd5c1","#e9e3d3","#f2eee2"],
+ celadon:["#7c9390","#a5b9ac","#c0d1bf","#dbe1cf"],
+ rust:["#4e5251","#696862","#887458","#ac7353","#c78b61"],
+ paint:["#443c38","#79513c","#ac764d","#567d80","#799391","#8da8a1"],
+ slot:["#253132","#485459","#697779","#8d9691","#adb1a5"],
+ mesh:["#273032","#485051","#6c6f68","#8c8b7b","#a8a18b"],
+ vellum:["#c5b494","#dfcfad","#ebe0c5","#f3ead4","#faf4e4"],
+ agedHide:["#916a41","#b48b59","#cba775","#dfc293","#ecd5aa"]
+};
+function periodicStones(random,count){
+  const step=size/count;
+  const pts=Array.from({length:count*count},()=>({x:(.13+.74*random())*step,y:(.13+.74*random())*step,tint:random()}));
+  const result={};
+  return (x,y)=>{
+    const ix=Math.floor(x/step),iy=Math.floor(y/step);let first=Infinity,second=Infinity;
+    for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
+      const p=pts[wrap(j,count)*count+wrap(i,count)],dx=x-(i*step+p.x),dy=y-(j*step+p.y),d=dx*dx+dy*dy;
+      if(d<first){second=first;first=d;result.dx=dx;result.dy=dy;result.tint=p.tint}else if(d<second)second=d;
+    }
+    result.gap=Math.sqrt(second)-Math.sqrt(first);return result;
+  };
+}
+function extendedTile(ctx,id,random){
+  const ramp=palette(...extendedStops[id]),field=noiseField(random);
+  const rockN={canopy:7,bedrock:4,cobble:14,brook:21,ice:5,lagoon:10};
+  const stones=rockN[id]?periodicStones(random,rockN[id]):null;
+  const out=ctx.createImageData(size,size),data=out.data;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const a=field(x,y,4),b=field(x,y,12),c=field(x,y,40),z=random()-.5;
+    let t=.43*a+.33*b+.24*c+z*.13;
+    if(id==="vellum"||id==="agedHide"){
+      const aged=id==="agedHide";
+      const cloud=field(x+17*(b-.5),y+12*(c-.5),3);
+      const nap=field(x+5*a,y*3+8*b,27)-.5;
+      const pores=Math.max(0,c-.64);
+      t=(aged?.48:.59)+(aged?.53:.29)*(cloud-.5)+.23*(b-.5)+.12*(c-.5)+.18*nap+z*(aged?.125:.088)-.48*pores;
+      if(aged){
+        const wash=.68*cloud+.32*b;
+        t-=.16*Math.exp(-Math.pow((wash-.36)/.026,2))+.10*limit((.38-wash)*9);
+      }
+    }else if(id==="canopy"){
+      const p=stones(x+9*(b-.5)+3*(c-.5),y+9*(field(x+65,y,11)-.5)+4*(c-.5));
+      const dome=limit(p.gap/15),leaf=field(x+5*b,y+6*a,75);
+      t=.10+.32*Math.sqrt(dome)+.27*p.tint-.008*(p.dx+p.dy)+.29*(b-.5)+.4*(c-.5)+.27*(leaf-.5)+z*.10-.09*(1-dome);
+    }else if(id==="turf"){
+      t=.47+.25*(a-.5)+.25*(b-.5)+.35*(c-.5)+z*.21;
+    }else if(id==="oak"||id==="deck"){
+      const row=Math.floor(y/32),v=y%32,xx=wrap(x+(row%2)*64,128),knot=field(x,y,3);
+      const grain=.5+.5*Math.sin(TAU*(y/256*27+.42*knot+.34*field(x,y*4,5)));
+      const joint=Math.min(xx,128-xx,v,32-v);
+      t=.49+.35*(field(x+row*18,8*row+11,6)-.5)+.16*(a-.5)+.18*(grain-.5)+.22*(field(x,y*8,12)-.5)+z*.10;
+      if(joint<1)t-=.38;else if(joint<2)t+=.095;
+    }else if(id==="bedrock"||id==="cobble"||id==="brook"){
+      const large=id==="bedrock",p=stones(x+(b-.5)*(large?14:4),y+(a-.5)*(large?15:5));
+      const face=1-Math.exp(-p.gap/(large?4:2.8));
+      t=.1+face*(.34+.32*p.tint)+(large?.25:.13)*(b-.5)+.2*(c-.5)+z*.14-(p.dx+p.dy)*(large?.0018:.008);
+      if(id==="brook")t=.15+.67*t+.14*Math.pow(.5+.5*Math.cos(TAU*(y*6/256+x/256+1.3*a+.25*b)),6);
+    }else if(id==="dirt"||id==="redsoil"){
+      t=.48+.46*(a-.5)+.23*(b-.5)+.27*(c-.5)+z*(id==="redsoil"?.26:.20);
+    }else if(id==="lagoon"){
+      const p=stones(x+19*(a-.5)+6*(b-.5),y+26*(b-.5));
+      t=.38+.32*(a-.5)+.18*(b-.5)+.29*Math.exp(-p.gap/1.8)+.14*Math.pow(.5+.5*Math.sin(TAU*(y*5/256+x/256+.9*a)),3)+z*.05;
+    }else if(id==="snow"){
+      const wave=Math.sin(TAU*(3*y/256+x/256+1.3*a+.16*b));
+      t=.64+.16*wave+.18*(a-.5)+.10*(c-.5)+z*.065;
+    }else if(id==="ice"){
+      const p=stones(x+9*(b-.5)+4*(c-.5),y+12*(a-.5)+4*(c-.5));
+      t=.43+.46*(a-.5)+.27*(b-.5)+.12*(c-.5)+.34*Math.exp(-p.gap/1.3)+z*.09;
+    }else if(id==="rut"){
+      const v=wrap(x+.17*256*Math.sin(TAU*y/256)+6*(b-.5),128);
+      const d=Math.min(Math.abs(v-28),Math.abs(v-83));
+      t=.44+.39*(a-.5)+.26*(c-.5)+z*.19;
+      if(d<6)t=.25+.18*b+.07*Math.sin(TAU*(y/256*7+.3*a));
+      else t+=.18*Math.exp(-Math.pow((d-8)/2.7,2));
+    }else if(id==="marsh"){
+      const level=.71*a+.29*b;
+      t=level<.47?.13+.22*b+.055*Math.sin(TAU*(y/256*15+b)):.52+.30*(b-.5)+.28*(c-.5)+z*.13;
+      t+=.22*Math.exp(-Math.pow((level-.47)/.033,2));
+    }else if(id==="ivory"||id==="celadon"){
+      const side=id==="ivory"?64:32,xx=wrap(x+.5,side),yy=wrap(y+.5,side);
+      const h=Math.min(xx,side-xx),v=Math.min(yy,side-yy);
+      let edge=Math.min(h,v);
+      t=.6+.16*(a-.5)+.13*(b-.5)+.1*(c-.5)+z*.06+.13*(field(Math.floor(x/side)*side,Math.floor(y/side)*side,8)-.5);
+      if(id==="ivory"){edge=Math.min(edge,Math.abs(h+v-12)*.707);if(h+v<12)t-=.48}
+      if(edge<1)t=.17+.15*c;else if(edge<2)t+=.16;
+    }else if(id==="rust"||id==="paint"){
+      const row=Math.floor(y/64),xx=wrap(x+64*(row%2),128),yy=y%64,e=Math.min(xx,128-xx,yy,64-yy);
+      const oxidation=.46*a+.28*b+.18*c+z*.08+.2*Math.exp(-e/5);
+      t=id==="rust"?.18+.80*limit((oxidation-.28)*2.3)+z*.1:oxidation>.56?.10+.25*b+z*.08:.69+.22*c+z*.09;
+      if(e<1)t*=.45;else if(e<2)t+=.12;
+    }else if(id==="slot"||id==="mesh"){
+      let edge;
+      if(id==="slot"){const row=Math.floor(y/16),u=wrap(x+(row%2)*16,32)-16,v=y%16-8;edge=Math.hypot(Math.max(0,Math.abs(u)-8),v)-3.5}
+      else{const u=wrap(x/32+y/16,1),v=wrap(x/32-y/16,1);edge=2.4-Math.min(u,1-u,v,1-v)*28.62}
+      t=edge<0?.07+.10*a+.04*c:.48+.29*b+.10*(a-.5)+z*.17;
+      if(edge>=0&&edge<1.35)t+=.21;else if(edge<0&&edge>-1.6)t-=.07;
+    }
+    const rgb=ramp[Math.round(255*limit(t))],offset=(x+y*size)*4;
+    data[offset]=rgb[0];data[offset+1]=rgb[1];data[offset+2]=rgb[2];data[offset+3]=255;
+  }
+  ctx.putImageData(out,0,0);
+  extendedDetail(ctx,id,random);
+}
+function extendedDetail(ctx,id,r){
+  if(id==="vellum"||id==="agedHide"){
+    const aged=id==="agedHide";
+    for(let i=0;i<(aged?760:520);i++){
+      const x=r()*256,y=r()*256,angle=TAU*r(),len=1+r()*3;
+      const dark=r()<.45,ink=dark?(aged?"#81572938":"#8c785328"):"#fffeee52";
+      stamp(ctx,x,y,5,g=>{g.rotate(angle);stroke(g,[[-len/2,0],[0,.35],[len/2,-.2]],ink,.48)});
+    }
+    for(let i=0;i<(aged?270:115);i++){
+      const x=r()*256,y=r()*256,rx=.3+r()*.65;
+      stamp(ctx,x,y,2,g=>dot(g,0,0,rx,rx*.63,aged?"#71471d4c":"#8e78402b"));
+    }
+  }else if(id==="turf"){
+    for(let i=0;i<13500;i++){
+      const x=r()*256,y=r()*256,length=1+r()*3.2,slope=.2+1.25*Math.sin(TAU*(x/256+y/256))+(r()-.5)*1.8;
+      const color=["#bec785a0","#b0be77b0","#8d9e63b0","#526e47a0","#607f48ab"][Math.floor(r()*5)];
+      stamp(ctx,x,y,5,g=>stroke(g,[[0,0],[slope*.6,-length*.6],[slope,-length]],color,.55));
+    }
+  }else if(id==="dirt"||id==="redsoil"){
+    const dark=id==="redsoil",count=dark?850:330;
+    for(let i=0;i<count;i++){
+      const x=r()*256,y=r()*256,s=(dark?.55:.35)+r()*(dark?2.2:1.25),tilt=r()*Math.PI,shade=r();
+      stamp(ctx,x,y,4,g=>{dot(g,.45,.7,s,s*.65,dark?"#65463890":"#78674f89",tilt);dot(g,0,0,s,s*.65,shade<.4?"#8e8070":dark?"#b39e85":"#c1ad8b",tilt)});
+    }
+  }else if(id==="oak"||id==="deck"||id==="paint"||id==="rust"){
+    const wood=id==="oak"||id==="deck",step=wood?32:64;
+    for(let y=0;y<256;y+=step)for(let x=0;x<256;x+=128)for(const dx of [5,122])for(const dy of [5,step-5]){
+      const at=wrap(x+(y/step%2)*64+dx,256),yy=y+dy,s=wood?1.1:2.2;
+      dot(ctx,at,yy+.5,s+.4,s+.4,wood?"#65513c":"#4c4a42");dot(ctx,at,yy,s,s,wood?"#82745f":"#867d66");dot(ctx,at-.4,yy-.4,s*.46,s*.42,wood?"#ae9d80":"#a19c85")
+    }
+  }else if(id==="snow"){
+    for(let i=0;i<550;i++){const x=r()*256,y=r()*256;dot(ctx,x,y,.55,.5,"#ffffff99")}
+  }
+}
+
+function makeTile(id){
+  const previous=["moss","litter","meadow","steppe","dune","sandstone","fissure","rope","cast","board","circuit","lattice"];
+  const extended=Object.keys(extendedStops);
+  const index=previous.includes(id)?previous.indexOf(id):previous.length+extended.indexOf(id);
+  if(!previous.includes(id)&&!extended.includes(id))throw Error("テクスチャが見つかりません。");
+  const tile=document.createElement("canvas");tile.width=tile.height=size;
+  const ctx=tile.getContext("2d"),random=seeded(10751+index*1777);
+  if(extended.includes(id))extendedTile(ctx,id,random);
+  else{baseTexture(ctx,id,random);detail(ctx,id,random)}
+  return tile;
+}
+return makeTile;
+})();
+const presets=[["森","canopy"],["草原","turf"],["砂地","dune"],["溶岩地帯","fissure"],["コンクリート","cast"],["サイバー","lattice"],["木目","oak"],["風化した木目","deck"],["岩盤","bedrock"],["土の道","dirt"],["水底","lagoon"],["雪原","snow"],["氷河","ice"],["八角タイル","ivory"],["小角タイル","celadon"],["赤錆の継ぎ板","rust"],["グレーチング","slot"],["エキスパンドメタル","mesh"],["羊皮紙","vellum"],["古びた羊皮紙","agedHide"],["石畳","stone"],["金属パネル","alloy"]];
+for(const [name,id] of presets)$("texture").add(new Option(name,id));
+async function useTile(theme){
+  const src=theme==="stone"||theme==="alloy"?createTile(theme):textureCanvas(theme).toDataURL("image/png"),owner=doc,img=await decodeImage(src);if(doc!==owner)return;
+  change(()=>{imageTicket++;doc.bg.src=bgSource=src;bgImage=img;doc.bg.mode="tile"});updateStatus("背景を繰り返し配置しました。");
+}
+$("applyTile").onclick=()=>useTile($("texture").value).catch(err=>alert(err.message));
+function readImage(file){return new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(Error("画像ファイルを読めません。"));fr.readAsDataURL(file)})}
+function validImage(src){return /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(src)}
+$("pickBg").onclick=()=>$("bgFile").click();
+$("bgFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const initialDoc=doc;
+  try{if(f.size>16*1024*1024)throw Error("背景画像は16MB以下にしてください。");
+    const src=await readImage(f);if(!validImage(src))throw Error("PNG・JPG・WebP画像を選んでください。");const img=await decodeImage(src);if(doc!==initialDoc)return;
+    change(()=>{imageTicket++;doc.bg.src=bgSource=src;bgImage=img});updateStatus("背景画像を配置しました。")
+  }catch(err){alert(err.message)}
+};
+$("removeBg").onclick=()=>change(()=>{doc.bg.src="";refreshImage()});
+function validate(p){
+  const check=(ok)=>{if(!ok)throw Error("この形式の地図を読み込めません。方眼工房のバージョン1または2のJSONを選んでください。")};
+  const integer=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
+  const color=s=>typeof s==="string"&&/^#[0-9a-f]{6}$/i.test(s);
+  const style=s=>{check(s&&color(s.color)&&integer(s.alpha,0,100))};
+  check(p&&[1,2].includes(p.version)&&integer(p.w,1,100)&&integer(p.h,1,100)&&typeof p.name==="string"&&p.name.length<=80);
+  check(["all","floor","none"].includes(p.grid)&&p.bg&&color(p.bg.color)&&["center","width","height","tile"].includes(p.bg.mode));
+  check(typeof p.bg.src==="string"&&(!p.bg.src||validImage(p.bg.src)));check(p.defaults);Object.keys(kinds).filter(k=>p.version===2||!["both","entry"].includes(k)).forEach(k=>style(p.defaults[k]));
+  check(p.cells&&typeof p.cells==="object"&&!Array.isArray(p.cells));
+  for(const [k,c] of Object.entries(p.cells)){const [x,y]=xy(k);check(k===key(x,y)&&integer(x,0,p.w-1)&&integer(y,0,p.h-1)&&c&&["room","hall"].includes(c.type));style(c.style);
+    if(c.icon!==null){check(c.icon&&["up","down","ladder"].includes(c.icon.type));style(c.icon.style)}
+    check(Array.isArray(c.sides)&&c.sides.length===4);
+    for(const s of c.sides){check(s&&typeof s.block==="boolean");style(s.style);if(s.mark!==null){check(s.mark&&(s.mark.type==="door"||(p.version===1?s.mark.type==="exit":isGate(s.mark.type)))&&Number.isFinite(s.mark.pos)&&s.mark.pos>=0&&s.mark.pos<=1);style(s.mark.style)}}
+  }
+}
+function fileBase(value,extension){
+  let base=value.trim();
+  if(base.toLowerCase().endsWith(extension))base=base.slice(0,-extension.length);
+  return base.replace(/[<>:"/\\|?*\u0000-\u001f]/g,"_").replace(/[. ]+$/g,"").replace(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?=\.|$)/i,"_$1")||"map";
+}
+function download(blob,extension,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fileBase(name,extension)+extension;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+$("save").onclick=()=>{$("saveName").value=doc.name;$("saveDialog").showModal();$("saveName").select()};
+$("saveForm").onsubmit=e=>{e.preventDefault();download(new Blob([JSON.stringify(doc)],{type:"application/json"}),".dungeon.json",$("saveName").value);$("saveDialog").close();savedRev=revision;sync();updateStatus("プロジェクトを書き出しました。")};
+$("open").onclick=()=>$("projectFile").click();
+$("projectFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{if(f.size>48*1024*1024)throw Error("ファイルが大きすぎます（上限48MB）。");const p=JSON.parse(await f.text());validate(p);
+    if(p.version===1){p.defaults.entry={...p.defaults.exit};p.defaults.both={...p.defaults.exit};p.version=2}
+    const img=p.bg.src?await decodeImage(p.bg.src):null;if(!stillWanted())return;
+    bgImage=img;bgSource=p.bg.src;resetDoc(p);updateStatus("地図を開きました。");
+  }catch(err){alert(err instanceof SyntaxError?"JSONの形式を確認してください。":err.message)}
+};
+function outputInfo(){$("outExt").textContent=$("format").value==="png"?".png":".jpg";const px=+$("pixels").value;$("transparent").disabled=$("format").value!=="png";$("outSize").textContent=(doc.w*px)+" × "+(doc.h*px)+" px（横"+doc.w+" × 縦"+doc.h+"マス）"}
+$("export").onclick=()=>{$("outName").value=doc.name;outputInfo();$("outDialog").showModal()};$("format").onchange=$("pixels").oninput=outputInfo;
+$("outForm").onsubmit=async e=>{
+  e.preventDefault();const unit=+$("pixels").value,format=$("format").value,w=unit*doc.w,h=unit*doc.h,transparent=format==="png"&&$("transparent").checked;
+  if(w*h>32000000||Math.max(w,h)>16384){alert("画像が大きすぎます。1マスのピクセル数を小さくしてください（最大3200万画素、1辺16384px）。");return}
+  const canvas=document.createElement("canvas");
+  try{if(doc.bg.src&&!transparent&&bgSource!==doc.bg.src){await refreshImage();if(!bgImage)throw Error("背景画像の読み込みが完了していません。")}
+    canvas.width=w;canvas.height=h;render(canvas.getContext("2d"),unit,transparent);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/"+format,.94));if(!blob)throw Error("画像を作成できませんでした。");
+    download(blob,format==="png"?".png":".jpg",$("outName").value);$("outDialog").close();updateStatus(w+" × "+h+" px の画像を書き出しました。")
+  }catch(err){alert(err.message)}finally{canvas.width=canvas.height=1}
+};
+document.addEventListener("keydown",e=>{
+  if(document.querySelector("dialog[open]")||e.target.matches("input,select,textarea")||stroke)return;
+  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(k===" "){e.preventDefault();space=true;map.style.cursor="grab";return}
+  if(k==="escape"){pasting=false;selection.clear();updateStatus("選択を解除しました。");drawSoon();return}
+  const actions={z:()=>e.shiftKey?restore(redoStack,undoStack):restore(undoStack,redoStack),y:()=>restore(redoStack,undoStack),s:()=>$("save").click(),o:()=>$("open").click(),c:copySelection,x:()=>$("cut").click(),v:startPaste};
+  if(mod&&actions[k]){e.preventDefault();actions[k]();return}
+  if(k==="delete"||k==="backspace"){e.preventDefault();deleteSelection()}
+});
+window.addEventListener("keyup",e=>{if(e.key===" "){space=false;map.style.cursor="crosshair"}});
+window.addEventListener("blur",()=>{space=false;endStroke()});
+window.addEventListener("beforeunload",e=>{if(revision!==savedRev){e.preventDefault();e.returnValue=""}});
+sync();fit();updateStatus("サンプル地図を編集中。空白から描くには「新規」。Space＋ドラッグで画面移動。");
+</script></body></html>
