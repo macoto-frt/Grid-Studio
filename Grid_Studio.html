@@ -15,7 +15,10 @@
 .picker-launch{margin:9px 0}
 .picker-launch button{display:flex;align-items:center;gap:6px;padding:4px 7px}
 .color-chip{width:20px;height:20px;border:1px solid #25372c55;border-radius:3px}
-#palette{width:min(420px,94vw);max-height:92dvh;overflow:auto;padding:16px}
+#palette{width:100%;padding:12px;background:var(--paper)}
+#palette h2{font:600 16px "Yu Gothic UI",Meiryo,sans-serif;color:var(--ink)}
+#palette .opacity-field{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+#palette .opacity-field>label{grid-column:auto}
 .paletteHeading h2{margin:0}
 #palette h3{font-size:14px;margin:12px 0 6px}
 #svPad{position:relative;height:clamp(90px,21vh,160px);margin:12px 0 8px;border-radius:4px;touch-action:none;cursor:crosshair;background:linear-gradient(to top,black,transparent),linear-gradient(to right,white,transparent),var(--hue)}
@@ -35,15 +38,17 @@
 <main><aside><div class="tabs"><button id="editTab" class="active">編集</button><button id="mapTab">地図設定</button></div>
 <div id="editing"><section class="panel"><h2>ツール</h2><div class="tools" id="tools"></div><p class="hint" id="toolHint"></p><div id="selectOptions" hidden><label class="field">選択方法<select id="selMode"><option value="rect">矩形</option><option value="free">自由・追加</option></select></label><div class="ops"><button id="copy">コピー</button><button id="cut">切り取り</button><button id="paste">貼り付け</button><button id="del">削除</button></div></div><label class="field" id="eraseOptions" hidden>消去対象<select id="eraseMode"><option value="all">マス全体</option><option value="icon">記号のみ</option></select></label></section>
 <section class="panel"><h2>配置する要素</h2><div class="elements" id="elements"></div></section>
-<section class="panel"><h2>色と不透明度</h2><label class="field">対象<select id="styleKind"></select></label><div class="picker-launch"><span>色</span><button id="stylePalette" aria-label="色を選ぶ" aria-haspopup="dialog"><span class="color-chip" aria-hidden="true"></span>色を選ぶ</button></div><div class="opacity-field">
+<section class="panel"><button class="wide" id="stylePalette">色と不透明度の編集</button></section></div>
+<div id="settings" hidden><section class="panel"><h2>地図</h2><label class="field">名前<input id="mapName" type="text" maxlength="80" style="width:135px"></label><button class="wide" id="resize">マス数を変更</button><label class="field">グリッド<select id="grid"><option value="all">すべて表示</option><option value="floor">マップ内のみ</option><option value="none">非表示</option></select></label></section><section class="panel"><h2>背景</h2><div class="picker-launch"><span>背景色</span><button id="bgPalette" aria-label="背景色を選ぶ"><span class="color-chip" aria-hidden="true"></span>色を選ぶ</button></div><label class="field">プリセット<select id="texture"></select></label><button id="applyTile" class="wide">背景に適用</button><button class="wide" id="pickBg">背景画像を選ぶ</button><button class="wide" id="removeBg">画像を外す</button><label class="field">配置<select id="bgMode"><option value="center">中央揃え</option><option value="width">幅に合わせる</option><option value="height">高さに合わせる</option><option value="tile">繰り返し</option></select></label><p class="hint">中央揃え・繰り返しは1マス64pxを原寸の基準にします。</p></section></div>
+</aside><div class="workspace"><div class="project"><div><b id="title"></b><span class="meta" id="dimensions"></span></div><div class="row"><button id="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す">↶</button><button id="redo" title="やり直す (Ctrl+Y)" aria-label="やり直す">↷</button><button id="less" aria-label="縮小">−</button><span id="zoomValue"></span><button id="more" aria-label="拡大">＋</button><button id="fit">全体表示</button></div></div><div id="viewport"><div id="mat"><canvas id="map" aria-label="ダンジョン地図の編集領域"></canvas></div></div><footer><span id="status" role="status"></span><span id="coord"></span></footer></div></main>
+<section id="palette" hidden aria-labelledby="paletteTitle">
+  <div class="paletteHeading"><h2 id="paletteTitle">色と不透明度の編集</h2><button type="button" id="closeEditor">閉じる</button></div>
+  <label class="field">対象<select id="styleKind"></select></label>
+  <div class="opacity-field" id="editorOpacity">
   <label for="alpha">不透明度</label>
   <input type="range" min="0" max="100" id="alpha">
   <span class="opacity-value"><input type="number" id="alphaNumber" min="0" max="100" step="1" inputmode="numeric" aria-label="不透明度（パーセント）">%</span>
-</div><p class="hint">選択モードでは、色と不透明度の変更が選択中の対象にすぐ反映されます。壁・扉はマスの境界をクリックして追加できます。壁の色はペンで1辺ずつ変更できます。</p></section></div>
-<div id="settings" hidden><section class="panel"><h2>地図</h2><label class="field">名前<input id="mapName" type="text" maxlength="80" style="width:135px"></label><button class="wide" id="resize">マス数を変更</button><label class="field">グリッド<select id="grid"><option value="all">すべて表示</option><option value="floor">マップ内のみ</option><option value="none">非表示</option></select></label></section><section class="panel"><h2>背景</h2><div class="picker-launch"><span>背景色</span><button id="bgPalette" aria-label="背景色を選ぶ" aria-haspopup="dialog"><span class="color-chip" aria-hidden="true"></span>色を選ぶ</button></div><label class="field">プリセット<select id="texture"></select></label><button id="applyTile" class="wide">背景に適用</button><button class="wide" id="pickBg">背景画像を選ぶ</button><button class="wide" id="removeBg">画像を外す</button><label class="field">配置<select id="bgMode"><option value="center">中央揃え</option><option value="width">幅に合わせる</option><option value="height">高さに合わせる</option><option value="tile">繰り返し</option></select></label><p class="hint">中央揃え・繰り返しは1マス64pxを原寸の基準にします。</p></section></div>
-</aside><div class="workspace"><div class="project"><div><b id="title"></b><span class="meta" id="dimensions"></span></div><div class="row"><button id="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す">↶</button><button id="redo" title="やり直す (Ctrl+Y)" aria-label="やり直す">↷</button><button id="less" aria-label="縮小">−</button><span id="zoomValue"></span><button id="more" aria-label="拡大">＋</button><button id="fit">全体表示</button></div></div><div id="viewport"><div id="mat"><canvas id="map" aria-label="ダンジョン地図の編集領域"></canvas></div></div><footer><span id="status" role="status"></span><span id="coord"></span></footer></div></main>
-<dialog id="palette" aria-labelledby="paletteTitle">
-  <div class="paletteHeading"><h2 id="paletteTitle">色を選ぶ</h2><button type="button" data-close>閉じる</button></div>
+</div>
   <div id="svPad" tabindex="0" role="slider" aria-label="彩度（左右キー）・明度（上下キー）" aria-valuemin="0" aria-valuemax="100"><span id="svCursor"></span></div>
   <div class="picker-tools"><span id="pickedChip" class="color-chip" aria-hidden="true"></span><input type="range" id="hue" min="0" max="360" aria-label="色相"><button id="eyedrop" type="button">スポイト</button></div>
   <div class="color-channels">
@@ -55,7 +60,7 @@
   <h3>履歴</h3><div id="historyColors" class="swatches"></div>
   <h3>サンプルカラー</h3><div id="railColors" class="swatches"></div>
   <p class="hint">色見本：原色大辞典「国鉄制定の塗装色」 www.colordic.org/r</p>
-</dialog>
+</section>
 <dialog id="newDialog" aria-labelledby="newHeading"><h2 id="newHeading">新しい地図を作成しますか？</h2><p id="newWarning"></p><div class="row"><button type="button" data-close autofocus>キャンセル</button><button class="primary" id="continueNew">新規作成へ進む</button></div></dialog>
 <dialog id="saveDialog"><form id="saveForm"><h2>プロジェクトを保存</h2><label class="field">ファイル名 <span class="filename"><input id="saveName" type="text" required maxlength="120"><span>.dungeon.json</span></span></label><div class="row"><button type="button" data-close>キャンセル</button><button class="primary">保存する</button></div></form></dialog>
 <dialog id="sizeDialog"><form id="sizeForm"><h2 id="sizeTitle"></h2><label class="field">横のマス数<input id="cols" type="number" min="1" max="100" required></label><label class="field">縦のマス数<input id="rows" type="number" min="1" max="100" required></label><p class="hint" id="sizeHint"></p><div class="row"><button type="button" data-close>キャンセル</button><button class="primary" id="sizeGo">作成</button></div></form></dialog>
@@ -63,7 +68,12 @@
 <input type="file" id="projectFile" accept=".json,application/json" hidden><input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp" hidden>
 <script>
 "use strict";
-const $ = id => document.getElementById(id);
+// The same editor controls move between documents when the tool window opens and closes.
+const editorPanel = document.getElementById("palette");
+const editorControls = new Map(Array.from(editorPanel.querySelectorAll("[id]"), el => [el.id, el]));
+const $ = id => editorControls.get(id) || document.getElementById(id);
+let editorWindow = null;
+let openingEditor = false;
 const directions = [[0,-1],[1,0],[0,1],[-1,0]];
 const key = (x,y) => x + "," + y;
 const xy = k => k.split(",").map(Number);
@@ -312,19 +322,29 @@ function buttons(parent,data,action){
 }
 function chooseTool(v){tool=v;pasting=false;sync();drawSoon()}
 buttons("tools",toolDefs,chooseTool);
-buttons("elements",labels,v=>{element=v;styleKind=group(v);chooseTool("pen")});
-for(const [v,label] of Object.entries(kinds))$("styleKind").add(new Option(label,v));
+buttons("elements",labels,v=>{element=v;styleKind=group(v);paletteFor="style";chooseTool("pen")});
+for(const [v,label] of Object.entries({...kinds, bg:"背景"}))$("styleKind").add(new Option(label,v));
 function sync(){
   for(const [id,current] of [["tools",tool],["elements",element]])for(const b of $(id).children){b.classList.toggle("active",b.dataset.value===current);b.setAttribute("aria-pressed",String(b.dataset.value===current))}
   $("toolHint").textContent=toolHints[tool];$("selectOptions").hidden=tool!=="select";$("eraseOptions").hidden=tool!=="eraser";
   $("title").textContent=doc.name+(revision!==savedRev?" •":"");$("mapName").value=doc.name;$("dimensions").textContent=doc.w+" × "+doc.h+" マス";
   $("grid").value=doc.grid;$("bgPalette").firstElementChild.style.backgroundColor=doc.bg.color;$("bgMode").value=doc.bg.mode;$("removeBg").disabled=!doc.bg.src;
-  $("styleKind").value=styleKind;const s=doc.defaults[styleKind];$("stylePalette").firstElementChild.style.backgroundColor=s.color;$("alpha").value=s.alpha;$("alphaNumber").value=s.alpha;
+  syncEditor();
   $("undo").disabled=!undoStack.length;$("redo").disabled=!redoStack.length;
 }
 function switchTab(settings){$("settings").hidden=!settings;$("editing").hidden=settings;$("mapTab").classList.toggle("active",settings);$("editTab").classList.toggle("active",!settings)}
 $("mapTab").onclick=()=>switchTab(true);$("editTab").onclick=()=>switchTab(false);
-$("styleKind").onchange=e=>{styleKind=e.target.value;if(styleKind==="wall"&&tool==="pen")element="wall";sync();drawSoon()};
+$("styleKind").onchange = e => {
+  finishColor();
+  const target = e.target.value;
+  paletteFor = target === "bg" ? "bg" : "style";
+  if (paletteFor === "style") {
+    styleKind = target;
+    if (target === "wall" && tool === "pen") element = "wall";
+  }
+  sync();
+  drawSoon();
+};
 const railColors=[["赤1号","赤","#b11d2c"],["赤2号","えんじ色","#872732"],["赤3号","赤茶色","#7e433e"],["赤7号","マルーン","#583133"],["赤11号","スカーレット","#c2302a"],["赤13号","小豆色","#8b474b"],["ぶどう色2号","ぶどう色","#432c28"],["とび色2号","とび色","#7a5241"],["朱色1号","オレンジバーミリオン","#ffae8a"],["朱色3号","朱色","#e14024"],["朱色4号","金赤色","#b63f28"],["朱色5号","柿色","#ce543f"],["黄1号","黄色","#ffc000"],["黄4号","薄黄色","#eecd73"],["黄5号","マリーゴールドイエロー","#e5b349"],["黄6号","薄卵色","#fde4a0"],["クリーム1号","薄茶色","#dcbe99"],["クリーム4号","小麦色","#d6ae89"],["クリーム9号","アイボリー","#d1c0ad"],["クリーム10号","アイボリーホワイト","#f6e2d1"],["クリーム12号","クリームホワイト","#f2e3d5"],["黄かん色","みかん色","#cd6d22"],["黄かっ色1号","黄褐色","#ad7d4e"],["淡緑1号","薄緑色","#aab3a0"],["淡緑3号","ミストグリーン","#879a86"],["淡緑6号","若葉色","#a2bd95"],["淡緑7号","シルバーグリーン","#c2baab"],["黄緑6号","萌黄色","#84ad54"],["黄緑7号","黄緑色","#6ab547"],["緑2号","ダークグリーン","#384e36"],["緑14号","モスグリーン","#2b5f2a"],["灰緑2号","灰緑色","#798a84"],["灰緑3号","スレートグリーン","#436065"],["青緑3号","青緑色","#008c79"],["青緑6号","鉄色","#113433"],["青9号","そら色","#5d7ea3"],["青15号","インクブルー","#243d5c"],["青19号","スレートブルー","#50687b"],["青20号","ブライトブルー","#113c70"],["青22号","みず色","#0088a2"],["薄茶色4号","サンドベージュ","#bda393"],["薄茶色5号","肌色","#de987c"],["薄茶色6号","茶ねずみ色","#b7a49f"],["薄茶色13号","薄茶色","#dcc6b9"],["薄茶色14号","白茶色","#e5d2c5"],["薄茶色15号","ココアブラウン","#7e5f4d"],["薄茶色17号","ベージュ","#b38e6f"],["黒","ブラック","#262626"],["ねずみ色1号","ねずみ色","#797979"],["灰色1号","灰色","#939393"],["灰色8号","シルバーグレー","#adadad"],["灰色9号","パールホワイト","#c8c8c8"],["灰色16号","フロスティホワイト","#d3d3d3"],["白色","ホワイト","#e6e6e6"]];
 let paletteFor = "style";
 const historyKey = "grid-studio.color-history.v1";
@@ -348,7 +368,7 @@ function rememberColor(code) {
   recentColors.unshift(hex);
   if (recentColors.length > 20) recentColors.pop();
   try { localStorage.setItem(historyKey, JSON.stringify(recentColors)) } catch {}
-  if ($("palette").open) showHistory();
+  if (editorWindow && !editorWindow.closed) showHistory();
 }
 
 function swatch(hex, name) {
@@ -435,18 +455,75 @@ function finishColor() {
   if (pickedSinceCommit) rememberColor(chosenHex);
   pickedSinceCommit = false;
 }
-function openPalette(target) {
+function syncEditor(force = false) {
+  const bg = paletteFor === "bg";
+  const style = doc.defaults[styleKind];
+  $("styleKind").value = bg ? "bg" : styleKind;
+  $("editorOpacity").hidden = bg;
+  $("alpha").value = style.alpha;
+  $("alphaNumber").value = style.alpha;
+  const color = bg ? doc.bg.color : style.color;
+  if (force || chosenHex !== color.toLowerCase()) {
+    readHex(color);
+    showPicker();
+  }
+}
+
+function finishEditorInput() {
+  const focused = editorPanel.ownerDocument.activeElement;
+  if (editorPanel.contains(focused) && focused.matches("input")) focused.blur();
+  finishColor();
+}
+
+async function openPalette(target) {
+  if (openingEditor) return;
+  finishEditorInput();
   paletteFor = target;
-  const bg = target === "bg";
-  $("paletteTitle").textContent = (bg ? "背景" : kinds[styleKind]) + "の色を選ぶ";
-  readHex(bg ? doc.bg.color : doc.defaults[styleKind].color);
-  showPicker();
-  showHistory();
-  $("palette").showModal();
+  if (editorWindow && !editorWindow.closed) {
+    syncEditor(true);
+    editorWindow.focus();
+    return;
+  }
+  openingEditor = true;
+  try {
+    const size = {width: 370, height: 610};
+    let child;
+    if (window.documentPictureInPicture) {
+      try { child = await window.documentPictureInPicture.requestWindow(size) }
+      catch { /* A regular tool window also works when picture-in-picture is restricted. */ }
+    }
+    if (!child) child = window.open("", "_blank", "popup,width=370,height=610,resizable=yes,scrollbars=yes");
+    if (!child) {
+      updateStatus("編集ウインドウを開けませんでした。ポップアップを許可してからもう一度お試しください。");
+      return;
+    }
+    editorWindow = child;
+    const page = child.document;
+    page.documentElement.lang = "ja";
+    page.title = "色と不透明度の編集｜方眼工房";
+    page.head.append(document.querySelector("style").cloneNode(true));
+    page.body.append(editorPanel);
+    editorPanel.hidden = false;
+    syncEditor(true);
+    showHistory();
+    dropper.disabled = !child.EyeDropper;
+    dropper.title = dropper.disabled ? "この環境では画面からの色の取得に対応していません" : "";
+    child.addEventListener("blur", finishEditorInput);
+    child.addEventListener("pagehide", () => {
+      if (editorWindow !== child) return;
+      finishEditorInput();
+      editorPanel.hidden = true;
+      document.body.append(editorPanel);
+      editorWindow = null;
+    }, {once: true});
+  } finally {
+    openingEditor = false;
+  }
 }
 $("stylePalette").onclick = () => openPalette("style");
 $("bgPalette").onclick = () => openPalette("bg");
-$("palette").onclose = finishColor;
+$("closeEditor").onclick = () => editorWindow?.close();
+window.addEventListener("pagehide", () => editorWindow?.close());
 
 $("hex").oninput = e => {
   const text = e.target.value.replace(/^#/, "");
@@ -492,11 +569,11 @@ pad.onkeydown = e => {
   finishColor();
 };
 const dropper = $("eyedrop");
-dropper.disabled = !window.EyeDropper;
-if (dropper.disabled) dropper.title = "この環境では画面からの色の取得に対応していません";
 dropper.onclick = async () => {
   try {
-    const result = await new EyeDropper().open();
+    const child = editorWindow;
+    const result = await new child.EyeDropper().open();
+    if (child !== editorWindow || child.closed) return;
     pickHex(result.sRGBHex);
     finishColor();
   } catch (e) { if (e.name !== "AbortError") alert("画面から色を取得できませんでした。") }
@@ -618,7 +695,7 @@ $("copy").onclick=copySelection;$("cut").onclick=()=>{if(copySelection())deleteS
 function position(e){const b=map.getBoundingClientRect(),px=(e.clientX-b.left)/zoom,py=(e.clientY-b.top)/zoom;return {px,py,x:Math.floor(px),y:Math.floor(py)}}
 function applyPoint(p){if(!inMap(p.x,p.y))return;const changed=paint(p);if(changed){if(tool==="pen"||tool==="bucket")rememberColor(doc.defaults[tool==="pen"?group(element):styleKind].color);stroke.changed=true;geom=null}drawSoon()}
 map.onpointerdown=e=>{
-  if (document.activeElement === alphaNumber) alphaNumber.blur();
+  if (editorWindow) finishEditorInput();
   if(stroke||e.button>1)return;e.preventDefault();const p=position(e);map.setPointerCapture(e.pointerId);
   if(space||e.button===1){stroke={pan:true,cx:e.clientX,cy:e.clientY,left:view.scrollLeft,top:view.scrollTop};map.style.cursor="grabbing";return}
   if(pasting){pasteAt(p.x,p.y);return}
