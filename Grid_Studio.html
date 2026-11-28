@@ -4,12 +4,22 @@
 <title>方眼工房｜ダンジョンマップエディター</title>
 <style>
 :root{--pine:#173e34;--ink:#263a32;--muted:#586a60;--paper:#f9f8f2;--line:#d2d6ca;--mint:#deeadc;--gold:#f3c77f}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px "Yu Gothic UI",Meiryo,sans-serif}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{background:#fcfcf7;border:1px solid var(--line);border-radius:5px;min-height:34px;padding:5px 10px}button:hover{background:#e6ebdf}button:disabled{opacity:.43;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d68d34;outline-offset:1px}button.active{background:var(--pine);color:white;border-color:var(--pine)}header{min-height:60px;background:var(--pine);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;gap:12px}header strong{font:700 22px Georgia,"Yu Mincho",serif;letter-spacing:.1em}header .brand{display:flex;align-items:center;gap:12px}.brand svg{width:32px;height:32px;color:var(--gold)}.actions,.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header button{color:#fff;background:transparent;border-color:#789285}header button:hover{background:#34584c}.primary,header .primary{background:var(--gold);color:#26372b;border-color:var(--gold);font-weight:700}.primary:hover{background:#f7d8a3}main{display:grid;grid-template-columns:254px minmax(0,1fr);height:calc(100dvh - 60px);min-height:420px}aside{background:var(--paper);border-right:1px solid var(--line);overflow:auto}.tabs{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2}.tabs button{flex:1;border:0;border-radius:0;height:45px;background:none}.tabs .active{color:var(--pine);box-shadow:inset 0 -3px var(--pine);font-weight:700}section.panel{padding:14px 15px;border-bottom:1px solid var(--line)}h2{font-size:12px;color:var(--muted);letter-spacing:.12em;margin:0 0 10px}.tools,.elements,.ops{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button,.elements button{text-align:left}.elements .active{background:var(--mint);color:var(--pine);border-color:#7f9b82}.icon{display:inline-block;width:1.5em;font-size:17px;text-align:center;vertical-align:middle;margin-right:3px}.hint{color:var(--muted);font-size:12px;line-height:1.55;margin:8px 0 0}label.field{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:9px 0}select,input[type=number],input[type=text]{background:white;border:1px solid var(--line);border-radius:4px;padding:5px 7px;min-height:32px}input[type=color]{width:48px;height:29px;padding:1px;border:1px solid var(--line);background:white}input[type=range]{width:105px;accent-color:var(--pine)}.wide{width:100%;margin-top:5px}.workspace{display:grid;grid-template-rows:auto 1fr auto;min-width:0;min-height:0}.project{background:#eef0e7;display:flex;align-items:center;justify-content:space-between;padding:10px 17px;border-bottom:1px solid var(--line);gap:9px;flex-wrap:wrap}.project b{font-size:16px}.meta{font:12px Consolas,monospace;color:var(--muted);margin-left:10px}#viewport{position:relative;overflow:auto;background-color:#253c33;background-image:radial-gradient(#54705e 0.8px,transparent 1px);background-size:13px 13px;overscroll-behavior:contain}#mat{width:max-content;height:max-content;min-width:100%;min-height:100%;padding:32px;display:flex;align-items:center;justify-content:center}#map{display:block;box-shadow:0 8px 32px #10261d80;touch-action:none;cursor:crosshair}footer{min-height:34px;background:#eef0e7;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 15px;font-size:12px}#coord{font-family:Consolas,monospace;white-space:nowrap}dialog{border:1px solid var(--line);border-radius:9px;padding:22px;background:var(--paper);color:var(--ink);width:min(400px,94vw);box-shadow:0 18px 70px #17251d55}dialog::backdrop{background:#14261f77}dialog h2{font-size:19px;letter-spacing:0;color:var(--ink)}dialog .row{margin-top:18px;justify-content:flex-end}dialog input[type=number]{width:90px}[hidden]{display:none!important}#zoomValue{font:12px Consolas,monospace;min-width:38px;text-align:center}.ops button{font-size:12px}.statusdot{color:#bbdaae} @media(max-width:780px){main{grid-template-columns:204px minmax(0,1fr)}header{padding:9px}section.panel{padding:10px}.brand strong{font-size:18px}#mat{padding:12px}.project{padding:6px}.meta{display:block;margin:1px 0}}@media(max-width:560px){header{flex-wrap:wrap}main{grid-template-columns:150px minmax(0,1fr);height:calc(100dvh - 100px)}.icon{display:none}.tools button,.elements button{padding:4px}.project .row{gap:2px}input[type=range]{width:52px}.ops{grid-template-columns:1fr}}
-.filename{display:flex;align-items:center;gap:4px;min-width:0}.filename input{width:145px;min-width:0}.filename span{font:13px Consolas,monospace}.paletteHeading{display:flex;align-items:center;justify-content:space-between}.paletteHeading h2{margin:0}#palette{width:min(660px,94vw);max-height:85dvh}#palette h3{font-size:14px;margin:14px 0 6px}#railColors,#historyColors{display:grid;gap:4px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}#railColors button,#historyColors button{display:flex;align-items:center;gap:6px;text-align:left;font-size:12px}#palette i{display:inline-block;width:21px;height:21px;flex:none;border:1px solid #25372c44;border-radius:3px}#texture{max-width:65%}.elements button{padding-inline:5px;white-space:nowrap}.elements .icon{width:1.25em}</style></head><body>
+.filename{display:flex;align-items:center;gap:4px;min-width:0}.filename input{width:145px;min-width:0}.filename span{font:13px Consolas,monospace}.paletteHeading{display:flex;align-items:center;justify-content:space-between}.paletteHeading h2{margin:0}#palette{width:min(660px,94vw);max-height:85dvh}#palette h3{font-size:14px;margin:14px 0 6px}#railColors,#historyColors{display:grid;gap:4px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}#railColors button,#historyColors button{display:flex;align-items:center;gap:6px;text-align:left;font-size:12px}#palette i{display:inline-block;width:21px;height:21px;flex:none;border:1px solid #25372c44;border-radius:3px}#texture{max-width:65%}.elements button{padding-inline:5px;white-space:nowrap}.elements .icon{width:1.25em}
+.opacity-field{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px;margin:9px 0}
+.opacity-field input[type=range]{width:100%;min-width:0;margin:0}
+.opacity-value{display:flex;align-items:center;gap:2px}
+.opacity-value input[type=number]{width:4em;padding-inline:3px;text-align:right}
+@media(max-width:780px){.opacity-field>label{grid-column:1/-1}.opacity-field{grid-template-columns:minmax(0,1fr) auto}}
+</style></head><body>
 <header><div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 3h17v9h10v17H13v-8H2z M8 9h5v7H8z M19 18h5v6h-5z"/></svg><strong>方眼工房</strong></div><div class="actions"><button id="newMap">新規</button><button id="open">開く</button><button id="save">保存</button><button class="primary" id="export">画像を書き出す</button></div></header>
 <main><aside><div class="tabs"><button id="editTab" class="active">編集</button><button id="mapTab">地図設定</button></div>
 <div id="editing"><section class="panel"><h2>ツール</h2><div class="tools" id="tools"></div><p class="hint" id="toolHint"></p><div id="selectOptions" hidden><label class="field">選択方法<select id="selMode"><option value="rect">矩形</option><option value="free">自由・追加</option></select></label><div class="ops"><button id="copy">コピー</button><button id="cut">切り取り</button><button id="paste">貼り付け</button><button id="del">削除</button></div></div><label class="field" id="eraseOptions" hidden>消去対象<select id="eraseMode"><option value="all">マス全体</option><option value="icon">記号のみ</option></select></label></section>
 <section class="panel"><h2>配置する要素</h2><div class="elements" id="elements"></div></section>
-<section class="panel"><h2>色と不透明度</h2><label class="field">対象<select id="styleKind"></select></label><label class="field">色<input type="color" id="color"></label><button class="wide" id="stylePalette">色見本・履歴から選ぶ</button><label class="field">不透明度<input type="range" min="0" max="100" id="alpha"><output id="alphaOut">100%</output></label><button class="wide" id="applyColor">選択範囲に適用</button><p class="hint">設定した色は次の配置にも使われます。壁・扉はマスの境界をクリックして追加できます。壁の色はペンで1辺ずつ変更できます。</p></section></div>
+<section class="panel"><h2>色と不透明度</h2><label class="field">対象<select id="styleKind"></select></label><label class="field">色<input type="color" id="color"></label><button class="wide" id="stylePalette">色見本・履歴から選ぶ</button><div class="opacity-field">
+  <label for="alpha">不透明度</label>
+  <input type="range" min="0" max="100" id="alpha">
+  <span class="opacity-value"><input type="number" id="alphaNumber" min="0" max="100" step="1" inputmode="numeric" aria-label="不透明度（パーセント）">%</span>
+</div><button class="wide" id="applyColor">選択範囲に適用</button><p class="hint">設定した色は次の配置にも使われます。壁・扉はマスの境界をクリックして追加できます。壁の色はペンで1辺ずつ変更できます。</p></section></div>
 <div id="settings" hidden><section class="panel"><h2>地図</h2><label class="field">名前<input id="mapName" type="text" maxlength="80" style="width:135px"></label><button class="wide" id="resize">マス数を変更</button><label class="field">グリッド<select id="grid"><option value="all">すべて表示</option><option value="floor">マップ内のみ</option><option value="none">非表示</option></select></label></section><section class="panel"><h2>背景</h2><label class="field">背景色<input type="color" id="bgColor"></label><button class="wide" id="bgPalette">色見本・履歴から選ぶ</button><label class="field">プリセット<select id="texture"></select></label><button id="applyTile" class="wide">背景に適用</button><button class="wide" id="pickBg">背景画像を選ぶ</button><button class="wide" id="removeBg">画像を外す</button><label class="field">配置<select id="bgMode"><option value="center">中央揃え</option><option value="width">幅に合わせる</option><option value="height">高さに合わせる</option><option value="tile">繰り返し</option></select></label><p class="hint">中央揃え・繰り返しは1マス64pxを原寸の基準にします。</p></section></div>
 </aside><div class="workspace"><div class="project"><div><b id="title"></b><span class="meta" id="dimensions"></span></div><div class="row"><button id="undo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す">↶</button><button id="redo" title="やり直す (Ctrl+Y)" aria-label="やり直す">↷</button><button id="less" aria-label="縮小">−</button><span id="zoomValue"></span><button id="more" aria-label="拡大">＋</button><button id="fit">全体表示</button></div></div><div id="viewport"><div id="mat"><canvas id="map" aria-label="ダンジョン地図の編集領域"></canvas></div></div><footer><span id="status" role="status"></span><span id="coord"></span></footer></div></main>
 <dialog id="palette" aria-labelledby="paletteTitle"><div class="paletteHeading"><h2 id="paletteTitle">色を選ぶ</h2><button type="button" data-close>閉じる</button></div><h3>最近使った色</h3><div id="historyColors"></div><h3>国鉄色（54色）</h3><div id="railColors"></div><p class="hint">色見本：原色大辞典「国鉄制定の塗装色」 www.colordic.org/r</p></dialog>
@@ -276,7 +286,7 @@ function sync(){
   $("toolHint").textContent=toolHints[tool];$("selectOptions").hidden=tool!=="select";$("eraseOptions").hidden=tool!=="eraser";
   $("title").textContent=doc.name+(revision!==savedRev?" •":"");$("mapName").value=doc.name;$("dimensions").textContent=doc.w+" × "+doc.h+" マス";
   $("grid").value=doc.grid;$("bgColor").value=doc.bg.color;$("bgMode").value=doc.bg.mode;$("removeBg").disabled=!doc.bg.src;
-  $("styleKind").value=styleKind;const s=doc.defaults[styleKind];$("color").value=s.color;$("alpha").value=s.alpha;$("alphaOut").value=s.alpha+"%";
+  $("styleKind").value=styleKind;const s=doc.defaults[styleKind];$("color").value=s.color;$("alpha").value=s.alpha;$("alphaNumber").value=s.alpha;
   $("undo").disabled=!undoStack.length;$("redo").disabled=!redoStack.length;
 }
 function switchTab(settings){$("settings").hidden=!settings;$("editing").hidden=settings;$("mapTab").classList.toggle("active",settings);$("editTab").classList.toggle("active",!settings)}
@@ -309,8 +319,32 @@ function openPalette(target){
 }
 $("stylePalette").onclick=()=>openPalette("style");$("bgPalette").onclick=()=>openPalette("bg");
 $("color").onchange=e=>applyPickedColor(e.target.value,false);
-$("alpha").oninput=e=>{$("alphaOut").value=e.target.value+"%"};
-$("alpha").onchange=e=>change(()=>{doc.defaults[styleKind].alpha=+e.target.value});
+const alphaSlider = $("alpha");
+const alphaNumber = $("alphaNumber");
+
+function commitOpacity(value) {
+  if (value !== doc.defaults[styleKind].alpha) {
+    change(() => { doc.defaults[styleKind].alpha = value });
+  }
+}
+alphaSlider.oninput = () => { alphaNumber.value = alphaSlider.value };
+alphaSlider.onchange = () => commitOpacity(alphaSlider.valueAsNumber);
+alphaNumber.oninput = () => {
+  if (alphaNumber.value !== "" && alphaNumber.validity.valid) {
+    alphaSlider.value = alphaNumber.value;
+  }
+};
+alphaNumber.onblur = () => {
+  const typed = alphaNumber.valueAsNumber;
+  const value = Number.isFinite(typed)
+    ? Math.max(0, Math.min(100, Math.round(typed)))
+    : doc.defaults[styleKind].alpha;
+  alphaSlider.value = alphaNumber.value = value;
+  commitOpacity(value);
+};
+alphaNumber.onkeydown = e => {
+  if (e.key === "Enter" && !e.isComposing) alphaNumber.blur();
+};
 $("undo").onclick=()=>restore(undoStack,redoStack);$("redo").onclick=()=>restore(redoStack,undoStack);
 $("less").onclick=()=>setZoom(zoom/1.24);$("more").onclick=()=>setZoom(zoom*1.24);$("fit").onclick=fit;
 function colorTargets(keys,kind){
@@ -387,6 +421,7 @@ $("copy").onclick=copySelection;$("cut").onclick=()=>{if(copySelection())deleteS
 function position(e){const b=map.getBoundingClientRect(),px=(e.clientX-b.left)/zoom,py=(e.clientY-b.top)/zoom;return {px,py,x:Math.floor(px),y:Math.floor(py)}}
 function applyPoint(p){if(!inMap(p.x,p.y))return;const changed=paint(p);if(changed){if(tool==="pen"||tool==="bucket")rememberColor(doc.defaults[tool==="pen"?group(element):styleKind].color);stroke.changed=true;geom=null}drawSoon()}
 map.onpointerdown=e=>{
+  if (document.activeElement === alphaNumber) alphaNumber.blur();
   if(stroke||e.button>1)return;e.preventDefault();const p=position(e);map.setPointerCapture(e.pointerId);
   if(space||e.button===1){stroke={pan:true,cx:e.clientX,cy:e.clientY,left:view.scrollLeft,top:view.scrollTop};map.style.cursor="grabbing";return}
   if(pasting){pasteAt(p.x,p.y);return}
